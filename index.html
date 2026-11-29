@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1D252C" />
+  <meta name="description" content="Hazri is a voice-first attendance and safety log for construction sites. Speak in Hindi or Hinglish; review the structured readback; save the daily log." />
+  <title>Hazri — Voice-first site ledger</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23EA6B2D'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='40' font-weight='700' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span>H</span></div>
+        <div>
+          <div class="brand-name">hazri</div>
+          <div class="brand-caption">field log / v1.0</div>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <button class="sound-toggle" id="soundToggle" aria-pressed="true" title="Toggle spoken readback">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="soundLabel">AUDIO ON</span>
+        </button>
+        <div class="sync-status" id="syncStatus" title="Live voice uses the browser speech service. Demo presets always work.">
+          <span class="status-dot"></span><span id="syncLabel">CHECKING VOICE</span>
+        </div>
+        <button class="icon-button" id="helpButton" aria-label="Open prototype notes">?</button>
+        <div class="user-badge" title="Signed in as site supervisor">RK</div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="context-strip" aria-label="Active site context">
+        <div class="context-primary">
+          <span class="eyebrow">ACTIVE SITE / SHIFT 01</span>
+          <div class="site-selector-wrap">
+            <button class="site-selector" id="siteSelector" aria-haspopup="true" aria-expanded="false" aria-label="Change active site">
+              <span class="site-pin">●</span>
+              <span><strong id="siteName">Aria Heights</strong><span class="muted-inline" id="siteLocation"> · Block B · Floor 3</span></span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="popover-menu site-menu" id="siteMenu" role="menu" hidden>
+              <div class="menu-label">ACTIVE SITES</div>
+              <div id="siteMenuList"></div>
+              <div class="menu-divider"></div>
+              <button class="menu-item" id="resetDemoMenu" role="menuitem">Reset demo data <span>↺</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="context-secondary">
+          <div class="shift-clock"><span class="clock-icon">◷</span><span id="shiftLabel">Shift started 07:42</span></div>
+          <div class="date-chip" id="dateChip">SUN · 29 NOV 2026</div>
+        </div>
+      </section>
+
+      <section class="hero-grid">
+        <div class="intro-block">
+          <p class="eyebrow orange-eyebrow">VOICE-FIRST SITE LOGGING</p>
+          <h1>Say what happened.<br><em>Keep the site moving.</em></h1>
+          <p class="intro-copy">Log hazri, open safety checks, and crew updates without taking your hands off the work. Hazri reads back what it heard before anything is saved.</p>
+          <div class="mode-note" id="modeNote"><span class="note-marker">i</span><span>Live browser speech is available in Chrome or Edge. Demo presets work everywhere, with no key.</span></div>
+        </div>
+
+        <div class="capture-panel" id="capturePanel">
+          <div class="capture-header">
+            <div><span class="eyebrow">QUICK CAPTURE</span><h2 id="captureTitle">Ready when you are</h2></div>
+            <div class="capture-controls">
+              <label class="language-picker">
+                <span class="sr-only">Recognition language</span>
+                <select id="languageSelect" aria-label="Recognition language">
+                  <option value="hi-IN">हिंदी / Hinglish</option>
+                  <option value="en-IN">English / Hinglish</option>
+                  <option value="mr-IN">मराठी</option>
+                  <option value="or-IN">ଓଡ଼ିଆ</option>
+                  <option value="kn-IN">ಕನ್ನಡ</option>
+                  <option value="bn-IN">বাংলা</option>
+                  <option value="ta-IN">தமிழ்</option>
+                  <option value="te-IN">తెలుగు</option>
+                </select>
+              </label>
+              <div class="capture-badge" id="captureBadge">CHECKING VOICE</div>
+            </div>
+          </div>
+          <div class="voice-stage" id="voiceStage">
+            <div class="waveform" id="waveform" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <button class="mic-button" id="micButton" aria-label="Hold to speak" aria-pressed="false" aria-describedby="voicePrompt">
+              <span class="mic-glyph"><span class="mic-head"></span><span class="mic-stem"></span><span class="mic-base"></span></span>
+              <span class="mic-ring ring-one"></span><span class="mic-ring ring-two"></span>
+            </button>
+            <div class="voice-prompt" id="voicePrompt">Hold to speak naturally</div>
+            <div class="voice-subprompt" id="voiceSubprompt">Hindi · Hinglish · regional mix supported</div>
+          </div>
+          <div class="transcript-box" id="transcriptBox">
+            <div class="transcript-label">
+              <span class="live-indicator"></span><span id="transcriptLabel">INTERIM TRANSCRIPT</span>
+              <span class="transcript-source" id="transcriptSource">LIVE</span>
+            </div>
+            <p id="transcriptText" aria-live="polite">Your words will appear here as you speak...</p>
+          </div>
+          <div class="preset-row" aria-label="Voice simulation presets">
+            <span class="preset-label">TRY A PRESET</span>
+            <button class="preset-button active" data-preset="clean">Clean sample</button>
+            <button class="preset-button" data-preset="noisy">Noisy audio</button>
+            <button class="preset-button" data-preset="ambiguous">Ambiguous name</button>
+            <button class="preset-button" data-preset="mixed">Mixed language</button>
+            <button class="preset-button" data-preset="hindi">हिंदी</button>
+          </div>
+          <div class="capture-footnote" id="captureFootnote">Live voice uses your browser. No API key required.</div>
+        </div>
+      </section>
+
+      <section class="stats-row" aria-label="Shift summary">
+        <article class="stat-card stat-card-primary">
+          <div class="stat-label">CREW ON SITE</div>
+          <div class="stat-number" id="crewCount">44</div>
+          <div class="stat-foot" id="crewFoot"><span class="trend-up">5 trades</span> confirmed today</div>
+          <div class="stat-stamp">HAZRI</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">PENDING ARRIVAL</div>
+          <div class="stat-number" id="pendingCount">02</div>
+          <div class="stat-foot" id="pendingFoot"><span class="trend-neutral">expected</span> before 09:30</div>
+          <div class="stat-mini-bars"><span></span><span></span><span></span><span></span></div>
+        </article>
+        <article class="stat-card safety-stat">
+          <div class="stat-label">OPEN SAFETY CHECKS</div>
+          <div class="stat-number" id="safetyCount">03</div>
+          <div class="stat-foot" id="safetyFoot"><span class="trend-warn">needs review</span> east side first</div>
+          <div class="safety-mark">!</div>
+        </article>
+        <article class="stat-card shift-progress-card">
+          <div class="stat-label">SHIFT PROGRESS</div>
+          <div class="progress-value" id="progressValue">32<span>%</span></div>
+          <div class="progress-track"><span id="progressBar" style="width:32%"></span></div>
+          <div class="stat-foot" id="shiftRange">07:42 <span class="muted-inline">→</span> 17:30</div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="log-column">
+          <div class="section-heading">
+            <div><span class="eyebrow" id="logDateLabel">TODAY / 29 NOV</span><h2>Hazri &amp; Safety Log</h2></div>
+            <div class="log-actions">
+              <div class="menu-anchor">
+                <button class="text-button" id="exportButton" aria-haspopup="true" aria-expanded="false">Export summary <span>↗</span></button>
+                <div class="popover-menu align-right" id="exportMenu" role="menu" hidden>
+                  <div class="menu-label">DOWNLOAD TODAY'S LOG</div>
+                  <button class="menu-item" id="exportCsv" role="menuitem">CSV for payroll <span>↗</span></button>
+                  <button class="menu-item" id="exportJson" role="menuitem">JSON with structure <span>↗</span></button>
+                </div>
+              </div>
+              <div class="menu-anchor">
+                <button class="filter-button" id="filterButton" aria-haspopup="true" aria-expanded="false"><span id="filterLabel">All entries</span> <span>⌄</span></button>
+                <div class="popover-menu align-right" id="filterMenu" role="menu" hidden>
+                  <div class="menu-label">SHOW ENTRIES</div>
+                  <button class="menu-item" data-filter="all" role="menuitem">All entries</button>
+                  <button class="menu-item" data-filter="attendance" role="menuitem">Attendance only</button>
+                  <button class="menu-item" data-filter="safety" role="menuitem">Safety only</button>
+                  <button class="menu-item" data-filter="open" role="menuitem">Open checks</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+        <aside class="side-column">
+          <div class="side-card people-card">
+            <div class="side-card-header"><div><span class="eyebrow">CREW MIX</span><h3>Who's on the floor</h3></div><span class="side-card-time">LIVE</span></div>
+            <div class="role-list" id="roleList"></div>
+            <button class="side-link" id="crewDetailButton">View crew details <span>→</span></button>
+          </div>
+          <div class="side-card checks-card">
+            <div class="side-card-header"><div><span class="eyebrow">SAFETY QUEUE</span><h3>Open checks</h3></div><span class="queue-count" id="queueCount">03</span></div>
+            <div class="check-list" id="checkList"></div>
+            <button class="side-link" id="checkAllButton">Mark all done <span>✓</span></button>
+          </div>
+          <div class="side-card handoff-card">
+            <div class="eyebrow">END-OF-SHIFT HANDOFF</div>
+            <p>One clean readback for the project manager, without the paper chase.</p>
+            <button class="dark-button" id="handoffButton">Prepare handoff <span>↗</span></button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="confirmation-drawer" id="confirmationDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1">
+        <div class="drawer-handle"></div>
+        <div class="drawer-topline">
+          <span class="eyebrow orange-eyebrow">VOICE READBACK / CHECK BEFORE SAVE</span>
+          <div class="drawer-top-actions">
+            <button class="readback-speak" id="speakReadback" aria-label="Play spoken readback">▶ AUDIO</button>
+            <button class="close-button" id="closeDrawer" aria-label="Close">×</button>
+          </div>
+        </div>
+        <div class="drawer-intro">
+          <div class="readback-mark">↗</div>
+          <div class="drawer-intro-copy">
+            <h2 id="drawerTitle">Maine yeh suna — sahi hai?</h2>
+            <p id="readbackText">Block B Floor 3: 15 mason, 8 helper present; Shekhar absent; electrical pending; east side wiring aur scaffolding check queued.</p>
+            <div class="readback-meta"><span id="sourceBadge">LIVE VOICE</span><span id="languageBadge">HINGLISH</span></div>
+          </div>
+        </div>
+        <div class="uncertainty-alert" id="uncertaintyAlert">
+          <span class="alert-icon">!</span>
+          <span id="uncertaintyText">One field needs your attention. Already-parsed details are preserved.</span>
+          <button class="alert-fix" id="alertFix">Fix it</button>
+        </div>
+        <div class="summary-card" id="summaryCard">
+          <div class="summary-card-head">
+            <span class="eyebrow">STRUCTURED SUMMARY</span>
+            <span class="confidence-pill" id="confidencePill">HIGH CONFIDENCE</span>
+          </div>
+          <div class="summary-grid">
+            <label class="summary-field" data-field-wrap="location">
+              <span>LOCATION <i class="field-flag" data-flag="location">CHECK</i></span>
+              <input id="fieldLocation" data-field="location" value="Block B · Floor 3" autocomplete="off" />
+              <div class="field-chips" id="chipsLocation"></div>
+            </label>
+            <label class="summary-field" data-field-wrap="crew">
+              <span>CREW COUNTS <i class="field-flag" data-flag="crew">CHECK</i></span>
+              <input id="fieldCrew" data-field="crew" value="15 masons · 8 helpers" autocomplete="off" placeholder="15 mason · 8 helper" />
+              <div class="field-chips" id="chipsCrew"></div>
+            </label>
+            <label class="summary-field" data-field-wrap="people">
+              <span>PEOPLE STATUS <i class="field-flag" data-flag="people">CHECK</i></span>
+              <input id="fieldPeople" data-field="people" value="Shekhar — absent" autocomplete="off" placeholder="Shekhar — absent" />
+              <div class="field-chips" id="chipsPeople"></div>
+            </label>
+            <label class="summary-field" data-field-wrap="pending">
+              <span>PENDING ARRIVAL <i class="field-flag" data-flag="pending">CHECK</i></span>
+              <input id="fieldPending" data-field="pending" value="Electrical crew" autocomplete="off" placeholder="Electrical crew (2)" />
+              <div class="field-chips" id="chipsPending"></div>
+            </label>
+            <label class="summary-field summary-field-wide" data-field-wrap="work">
+              <span>WORK / MATERIAL NOTE <i class="field-flag" data-flag="work">CHECK</i></span>
+              <input id="fieldWork" data-field="work" value="East side wiring after scaffold check" autocomplete="off" placeholder="East side wiring after scaffold check" />
+              <div class="field-chips" id="chipsWork"></div>
+            </label>
+            <label class="summary-field summary-field-wide" data-field-wrap="safety">
+              <span>SAFETY QUEUE <i class="field-flag" data-flag="safety">CHECK</i></span>
+              <input id="fieldSafety" data-field="safety" value="Scaffolding tie-off · Temporary wiring" autocomplete="off" placeholder="Scaffolding tie-off · Temporary wiring" />
+              <div class="field-chips" id="chipsSafety"></div>
+            </label>
+          </div>
+          <div class="edit-hint"><span>↳</span> Tap any field to edit, or use a targeted voice correction.</div>
+        </div>
+        <div class="correction-bar" id="correctionBar" hidden>
+          <div class="correction-head">
+            <span class="eyebrow">FIX ONLY THE UNCERTAIN PART</span>
+            <button class="close-correction" id="closeCorrection" aria-label="Close correction">×</button>
+          </div>
+          <div class="correction-input-row">
+            <button class="correction-mic" id="correctionMic" aria-label="Hold to speak a correction">●</button>
+            <input id="correctionInput" placeholder="e.g. Shekhar present" autocomplete="off" />
+            <button class="correction-apply" id="correctionApply">Apply</button>
+          </div>
+          <div class="correction-examples" id="correctionExamples"></div>
+          <div class="correction-note">Only the fields you mention will change. Everything else stays as it is.</div>
+        </div>
+        <div class="drawer-actions">
+          <button class="secondary-button" id="voiceFixButton"><span class="button-mic">●</span> Fix by voice</button>
+          <button class="secondary-button" id="quickEditButton">Quick edit <span>⌘E</span></button>
+          <button class="save-button" id="saveButton">Confirm &amp; save <span>↗</span></button>
+        </div>
+        <div class="drawer-footnote"><span class="lock-mark">▣</span> Nothing is added to the daily log until you confirm.</div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span id="toastText">Saved to today's log</span></div>
+
+    <div class="help-modal" id="helpModal" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-modal="helpModal"></div>
+      <section class="help-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <button class="close-button" data-close-modal="helpModal" aria-label="Close">×</button>
+        <span class="eyebrow orange-eyebrow">ABOUT THIS PROTOTYPE</span>
+        <h2 id="helpTitle">Built for the messy middle of a shift.</h2>
+        <p>Hazri turns one natural voice update into an auditable site log. Speak in Hindi, Hinglish, or a regional mix, then check the readback before anything is saved.</p>
+        <div class="help-points">
+          <div><strong>01</strong><span>Hold the mic and speak naturally. No form-filling.</span></div>
+          <div><strong>02</strong><span>Review the structured readback. Amber fields are uncertain, not lost.</span></div>
+          <div><strong>03</strong><span>Fix only the unclear part, then confirm the daily log.</span></div>
+        </div>
+        <div class="help-note">
+          <strong>Live voice:</strong> Chrome or Edge, on localhost or HTTPS. Audio is handled by the browser speech service; Hazri stores only text, in this browser. No API key is needed. If live voice is unavailable, use the demo presets.
+        </div>
+        <button class="dark-button" id="closeHelpCta">Back to the log <span>→</span></button>
+        <button class="reset-button" id="resetDemoButton">Reset demo data <span>↺</span></button>
+      </section>
+    </div>
+
+    <div class="info-modal" id="crewModal" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-modal="crewModal"></div>
+      <section class="info-panel" role="dialog" aria-modal="true" aria-labelledby="crewTitle">
+        <button class="close-button" data-close-modal="crewModal" aria-label="Close">×</button>
+        <span class="eyebrow orange-eyebrow">LIVE CREW STATUS</span>
+        <h2 id="crewTitle">Who's on the floor</h2>
+        <div id="crewModalBody"></div>
+      </section>
+    </div>
+
+    <div class="info-modal" id="handoffModal" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-modal="handoffModal"></div>
+      <section class="info-panel" role="dialog" aria-modal="true" aria-labelledby="handoffTitle">
+        <button class="close-button" data-close-modal="handoffModal" aria-label="Close">×</button>
+        <span class="eyebrow orange-eyebrow">END-OF-SHIFT HANDOFF</span>
+        <h2 id="handoffTitle">One clean readback</h2>
+        <pre class="handoff-text" id="handoffBody"></pre>
+        <div class="info-actions">
+          <button class="secondary-button" id="copyHandoff">Copy summary</button>
+          <button class="dark-button" id="downloadHandoff">Download .txt <span>↗</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <noscript><div class="noscript-note">Hazri needs JavaScript for the voice readback and daily log. Please enable it.</div></noscript>
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

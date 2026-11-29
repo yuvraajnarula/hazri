@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazri — pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1D252C;
+    --ink-soft: #4E5A62;
+    --ink-faint: #7C878D;
+    --paper: #F2EFE9;
+    --paper-light: #FBFAF7;
+    --paper-deep: #E8E3D9;
+    --orange: #EA6B2D;
+    --orange-deep: #C94F18;
+    --orange-pale: #FBE9DF;
+    --green: #3D755B;
+    --green-pale: #E3EEE7;
+    --amber: #C68129;
+    --amber-pale: #F8EEDC;
+    --line: #D9D3C8;
+    --line-strong: #BDB6A9;
+    --sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', 'Consolas', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #14191D;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 22px;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background:
+      linear-gradient(115deg, rgba(255,255,255,.35), transparent 30%),
+      var(--paper);
+    position: relative;
+    overflow: hidden;
+    padding: 48px 60px 42px;
+    flex: 0 0 auto;
+    box-shadow: 0 18px 55px rgba(0,0,0,.35);
+  }
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(29,37,44,.035) 1px, transparent 1px);
+    background-size: 100% 58px;
+    opacity: .45;
+  }
+  .topline {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 34px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 29px; height: 29px; display: grid; place-items: center;
+    background: var(--orange); color: #fff; font-weight: 700; font-size: 15px;
+    box-shadow: 3px 3px 0 rgba(29,37,44,.12);
+  }
+  .brand-name { font-size: 19px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .brand-sub { font-family: var(--mono); font-size: 7px; letter-spacing: .12em; color: var(--ink-faint); margin-top: 4px; }
+  .slide-no { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--ink-faint); }
+  .slide-no b { color: var(--orange); font-weight: 500; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 12px;
+  }
+  .eyebrow.orange { color: var(--orange-deep); }
+  h1, h2, h3, p { position: relative; z-index: 2; }
+  h1 {
+    margin: 0;
+    font-size: 62px;
+    line-height: .98;
+    letter-spacing: -.062em;
+    font-weight: 700;
+    max-width: 690px;
+  }
+  h1 em { font-style: normal; color: var(--orange); }
+  h2 {
+    margin: 0 0 16px;
+    font-size: 42px;
+    line-height: 1.02;
+    letter-spacing: -.055em;
+    max-width: 980px;
+  }
+  h2 em { font-style: normal; color: var(--orange); }
+  .lede { font-size: 18px; line-height: 1.48; color: var(--ink-soft); max-width: 620px; margin: 20px 0 0; }
+  .small { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: var(--ink-faint); text-transform: uppercase; }
+  .footer {
+    position: absolute; left: 60px; right: 60px; bottom: 23px;
+    border-top: 1px solid var(--line);
+    padding-top: 9px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 8px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .footer b { color: var(--ink-soft); font-weight: 500; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+  .chip {
+    border: 1px solid var(--line-strong); background: rgba(251,250,247,.65);
+    padding: 6px 8px; font-family: var(--mono); font-size: 8px;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .chip.orange { border-color: #E9B99F; background: var(--orange-pale); color: var(--orange-deep); }
+  .chip.green { border-color: #B7D2C2; background: var(--green-pale); color: var(--green); }
+  .chip.amber { border-color: #E7C99C; background: var(--amber-pale); color: #76501E; }
+
+  /* Cover */
+  .cover { padding-top: 42px; }
+  .cover .topline { margin-bottom: 52px; }
+  .cover-grid { display: grid; grid-template-columns: 640px 1fr; gap: 30px; align-items: center; }
+  .cover h1 { font-size: 62px; }
+  .cover .lede { max-width: 570px; font-size: 19px; }
+  .cover-art { position: relative; height: 455px; z-index: 2; }
+  .cover-art .orange-block {
+    position: absolute; right: -28px; top: 18px; width: 210px; height: 300px;
+    background: var(--orange); opacity: .95;
+  }
+  .cover-art .shot-frame {
+    position: absolute; left: 0; top: 42px; width: 460px;
+    border: 1px solid rgba(29,37,44,.22); background: var(--paper-light);
+    padding: 8px; box-shadow: 18px 22px 0 rgba(29,37,44,.08);
+  }
+  .cover-art img { display: block; width: 100%; height: 280px; object-fit: cover; object-position: left top; }
+  .cover-art .float-card {
+    position: absolute; left: 20px; bottom: 2px; width: 235px;
+    background: var(--ink); color: var(--paper-light); padding: 14px 15px;
+    box-shadow: 10px 12px 0 rgba(234,107,45,.2);
+  }
+  .float-card .label { font-family: var(--mono); font-size: 7px; letter-spacing: .12em; color: #9CA7AE; text-transform: uppercase; }
+  .float-card strong { display: block; font-size: 15px; margin-top: 6px; line-height: 1.25; letter-spacing: -.02em; }
+  .float-card span { display: block; font-size: 10px; color: #C9D0D4; margin-top: 6px; line-height: 1.35; }
+  .cover .tagline { position: absolute; left: 60px; bottom: 86px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); z-index: 2; }
+
+  /* Problem */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 26px; }
+  .problem-card { background: rgba(251,250,247,.75); border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 20px 18px 18px; min-height: 218px; }
+  .problem-card:nth-child(2) { border-top-color: var(--orange); }
+  .problem-card:nth-child(3) { border-top-color: var(--amber); }
+  .problem-card .num { font-family: var(--mono); font-size: 10px; color: var(--orange); letter-spacing: .1em; }
+  .problem-card h3 { font-size: 21px; letter-spacing: -.035em; margin: 14px 0 9px; }
+  .problem-card p { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+  .quote-band { display: flex; align-items: center; gap: 18px; margin-top: 22px; padding: 15px 18px; background: var(--ink); color: var(--paper-light); }
+  .quote-band .qmark { font-family: var(--mono); font-size: 30px; color: var(--orange); line-height: 1; }
+  .quote-band p { margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: -.01em; }
+  .quote-band b { color: #fff; }
+
+  /* Solution */
+  .flow-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 26px 0 20px; }
+  .flow-step { position: relative; background: rgba(251,250,247,.72); border: 1px solid var(--line); padding: 17px 15px 15px; min-height: 126px; }
+  .flow-step .step-num { font-family: var(--mono); font-size: 9px; color: var(--orange); letter-spacing: .1em; }
+  .flow-step h3 { font-size: 16px; letter-spacing: -.025em; margin: 9px 0 7px; }
+  .flow-step p { font-size: 11px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+  .flow-step:not(:last-child)::after { content: '→'; position: absolute; right: -9px; top: 46%; z-index: 3; color: var(--orange); font-family: var(--mono); font-size: 14px; background: var(--paper); padding: 2px; }
+  .solution-grid { display: grid; grid-template-columns: 1fr 350px; gap: 28px; align-items: start; margin-top: 10px; }
+  .check-list { list-style: none; padding: 0; margin: 0; }
+  .check-list li { display: flex; gap: 10px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .check-list li::before { content: '✓'; color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 600; flex: 0 0 auto; }
+  .solution-shot { border: 1px solid var(--line-strong); background: var(--paper-light); padding: 7px; box-shadow: 10px 12px 0 rgba(29,37,44,.07); }
+  .solution-shot img { display: block; width: 100%; height: 250px; object-fit: cover; object-position: top; }
+  .solution-shot .caption { font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); padding: 7px 2px 1px; }
+  .big-tagline { margin-top: 16px; font-size: 20px; letter-spacing: -.03em; font-weight: 600; }
+  .big-tagline span { color: var(--orange); }
+
+  /* Demo */
+  .demo-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 20px; }
+  .demo-frame { background: var(--paper-light); border: 1px solid var(--line-strong); padding: 7px; box-shadow: 9px 10px 0 rgba(29,37,44,.06); }
+  .demo-frame img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: left top; }
+  .demo-frame.tall img { height: 300px; object-position: top; }
+  .demo-frame .caption { font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); padding: 7px 2px 1px; }
+  .demo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .demo-note { margin-top: 10px; font-family: var(--mono); font-size: 8px; line-height: 1.5; color: var(--ink-faint); letter-spacing: .03em; }
+
+  /* Users */
+  .user-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .user-card { display: grid; grid-template-columns: 42px 1fr; gap: 13px; background: rgba(251,250,247,.72); border: 1px solid var(--line); padding: 16px 16px 14px; }
+  .user-icon { width: 42px; height: 42px; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 600; background: var(--orange-pale); color: var(--orange-deep); border: 1px solid #EBC2AE; }
+  .user-card:nth-child(2) .user-icon { background: var(--green-pale); color: var(--green); border-color: #B7D2C2; }
+  .user-card:nth-child(3) .user-icon { background: var(--amber-pale); color: #76501E; border-color: #E7C99C; }
+  .user-card:nth-child(4) .user-icon { background: #E7DDED; color: #70577A; border-color: #D8C8E0; }
+  .user-card h3 { font-size: 16px; margin: 0 0 4px; letter-spacing: -.025em; }
+  .user-card p { font-size: 11px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+  .user-card .win { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: .04em; color: var(--orange-deep); margin-top: 7px; text-transform: uppercase; }
+  .wedge-band { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 16px; background: var(--ink); color: var(--paper-light); padding: 14px 18px; }
+  .wedge-band p { margin: 0; font-size: 13px; line-height: 1.4; }
+  .wedge-band b { color: #fff; }
+  .wedge-band span { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; color: #AEB8BE; text-transform: uppercase; white-space: nowrap; }
+
+  /* Architecture */
+  .diagram { display: flex; align-items: stretch; gap: 0; margin: 20px 0 18px; }
+  .node { flex: 1; background: rgba(251,250,247,.78); border: 1px solid var(--line-strong); padding: 13px 11px; min-height: 94px; }
+  .node .node-label { font-family: var(--mono); font-size: 7px; letter-spacing: .1em; color: var(--ink-faint); text-transform: uppercase; }
+  .node strong { display: block; font-size: 12px; line-height: 1.25; margin-top: 6px; letter-spacing: -.01em; }
+  .node small { display: block; font-size: 9px; line-height: 1.4; color: var(--ink-soft); margin-top: 5px; }
+  .node.accent { background: var(--ink); border-color: var(--ink); }
+  .node.accent .node-label { color: #9CA7AE; }
+  .node.accent strong { color: #fff; }
+  .node.accent small { color: #C9D0D4; }
+  .arrow-x { width: 26px; display: grid; place-items: center; font-family: var(--mono); color: var(--orange); font-size: 14px; flex: 0 0 auto; }
+  .arch-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .arch-box { background: rgba(251,250,247,.7); border: 1px solid var(--line); padding: 14px 15px; }
+  .arch-box h3 { font-size: 13px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .arch-box h3 span { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; color: var(--orange); margin-right: 6px; }
+  .arch-box ul { margin: 0; padding-left: 15px; }
+  .arch-box li { font-size: 10px; line-height: 1.45; color: var(--ink-soft); margin-bottom: 4px; }
+  .arch-box li b { color: var(--ink); font-weight: 600; }
+  .risk-line { margin-top: 11px; font-size: 10px; line-height: 1.45; color: var(--ink-soft); border-left: 2px solid var(--amber); padding-left: 9px; }
+  .risk-line b { color: var(--ink); }
+
+  /* Launch */
+  .launch-grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: 24px; margin-top: 20px; }
+  .timeline { border-left: 2px solid var(--orange); padding-left: 18px; }
+  .phase { position: relative; padding: 0 0 18px; }
+  .phase:last-child { padding-bottom: 0; }
+  .phase::before { content: ''; position: absolute; left: -25px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--orange); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--orange); }
+  .phase .when { font-family: var(--mono); font-size: 8px; letter-spacing: .1em; color: var(--orange-deep); text-transform: uppercase; }
+  .phase h3 { font-size: 16px; margin: 5px 0 5px; letter-spacing: -.02em; }
+  .phase p { font-size: 11px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+  .metric-panel { background: var(--ink); color: var(--paper-light); padding: 17px 17px 15px; }
+  .metric-panel .eyebrow { color: #AEB8BE; }
+  .metric { display: flex; align-items: baseline; gap: 9px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .metric:last-of-type { border-bottom: 0; }
+  .metric strong { font-family: var(--mono); font-size: 24px; color: var(--orange); letter-spacing: -.06em; min-width: 62px; }
+  .metric span { font-size: 10px; line-height: 1.35; color: #D5DBDF; }
+  .metric-panel .note { font-size: 9px; line-height: 1.4; color: #9CA7AE; margin: 10px 0 0; }
+  .gtm-line { display: flex; gap: 10px; align-items: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10px; line-height: 1.4; color: var(--ink-soft); }
+  .gtm-line b { color: var(--ink); }
+  .gtm-line .tag { font-family: var(--mono); font-size: 7px; letter-spacing: .08em; color: var(--orange-deep); border: 1px solid #E9B99F; background: var(--orange-pale); padding: 4px 5px; text-transform: uppercase; white-space: nowrap; }
+  .insight-band { display: flex; align-items: center; gap: 12px; margin-top: 16px; border-top: 2px solid var(--ink); padding-top: 11px; }
+  .insight-band .tag { font-family: var(--mono); font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: var(--orange-deep); border: 1px solid #E9B99F; background: var(--orange-pale); padding: 4px 5px; white-space: nowrap; }
+  .insight-band p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+  .insight-band b { color: var(--ink); }
+
+  /* Real vs next */
+  .real-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+  .real-col { border-top: 3px solid var(--green); background: rgba(251,250,247,.72); border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 18px; }
+  .real-col.next { border-top-color: var(--orange); }
+  .real-col h3 { font-size: 18px; margin: 0 0 10px; letter-spacing: -.03em; }
+  .real-col h3 span { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; color: var(--ink-faint); margin-left: 7px; text-transform: uppercase; }
+  .real-col ul { margin: 0; padding-left: 16px; }
+  .real-col li { font-size: 11px; line-height: 1.5; color: var(--ink-soft); margin-bottom: 6px; }
+  .real-col li b { color: var(--ink); }
+  .truth-band { margin-top: 17px; display: flex; gap: 14px; align-items: center; background: var(--amber-pale); border: 1px solid #E7C99C; padding: 13px 15px; }
+  .truth-band .mark { font-family: var(--mono); font-size: 21px; color: var(--amber); line-height: 1; }
+  .truth-band p { margin: 0; font-size: 12px; line-height: 1.45; color: #76501E; }
+  .truth-band b { color: #5B3C14; }
+
+  /* Close */
+  .close-slide { background: var(--ink); color: var(--paper-light); }
+  .close-slide::before { opacity: .18; background-image: linear-gradient(rgba(250,226,212,.08) 1px, transparent 1px); }
+  .close-slide .brand-name { color: #fff; }
+  .close-slide .brand-sub, .close-slide .slide-no, .close-slide .footer { color: #8F9BA2; }
+  .close-slide .footer { border-top-color: rgba(255,255,255,.16); }
+  .close-slide .eyebrow { color: var(--orange); }
+  .close-slide h1 { max-width: 880px; font-size: 55px; }
+  .close-slide h1 em { color: var(--orange); }
+  .close-grid { display: grid; grid-template-columns: 1fr 370px; gap: 40px; align-items: end; margin-top: 32px; }
+  .close-copy p { font-size: 17px; line-height: 1.5; color: #C9D0D4; max-width: 600px; margin: 0 0 18px; }
+  .cta-box { border: 1px solid rgba(250,226,212,.25); background: rgba(250,226,212,.06); padding: 17px 18px; }
+  .cta-box .label { font-family: var(--mono); font-size: 8px; letter-spacing: .1em; color: #9CA7AE; text-transform: uppercase; }
+  .cta-box code { display: block; font-family: var(--mono); font-size: 12px; color: var(--orange-pale); margin-top: 9px; line-height: 1.7; }
+  .cta-box .foot { font-size: 10px; color: #9CA7AE; margin-top: 11px; line-height: 1.4; }
+  .close-mark { position: absolute; right: 55px; bottom: 78px; font-family: var(--mono); font-size: 150px; line-height: .7; color: rgba(234,107,45,.12); font-weight: 600; z-index: 1; }
+
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    body { background: #fff; padding: 0; gap: 0; }
+    .slide { box-shadow: none; margin: 0; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 01 · Cover -->
+<section class="slide cover">
+  <div class="topline">
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div><div class="brand-name">hazri</div><div class="brand-sub">FIELD LOG / VOICE-FIRST</div></div>
+    </div>
+    <div class="slide-no"><b>01</b> / 09</div>
+  </div>
+  <div class="cover-grid">
+    <div>
+      <p class="eyebrow orange">VOICE-FIRST SITE LEDGER / HACKATHON PROTOTYPE</p>
+      <h1>Say what happened.<br><em>Keep the site moving.</em></h1>
+      <p class="lede">One natural Hindi, Hinglish, or regional update becomes an attendance, work, and safety log — reviewed before it is saved.</p>
+      <div class="chip-row">
+        <span class="chip orange">WORKING PROTOTYPE</span>
+        <span class="chip">NO API KEYS</span>
+        <span class="chip">DOCKER · PORT 3000</span>
+      </div>
+    </div>
+    <div class="cover-art">
+      <div class="orange-block"></div>
+      <div class="shot-frame"><img src="assets/hazri-main-desktop.png" alt="Hazri desktop dashboard"></div>
+      <div class="float-card">
+        <div class="label">THE PROMISE</div>
+        <strong>Speak once.<br>Check the readback.<br>Save the day.</strong>
+        <span>Nothing reaches the daily log until the supervisor confirms.</span>
+      </div>
+    </div>
+  </div>
+  <div class="tagline">Built for the messy middle of a shift.</div>
+  <div class="footer"><span><b>HAZRI</b> · SITE LEDGER</span><span>2026 · PROTOTYPE</span></div>
+</section>
+
+<!-- 02 · Problem -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">THE PROBLEM</div></div></div>
+    <div class="slide-no"><b>02</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">THE LOG BREAKS WHEN THE SITE GETS BUSY</p>
+  <h2>Paper, WhatsApp, and memory<br>are not a system of record.</h2>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="num">01 / HANDS ARE FULL</div>
+      <h3>Data entry waits for later.</h3>
+      <p>A foreman in gloves, noise, and a moving site cannot stop to fill a form. Attendance is reconstructed at the end of the shift — if there is time.</p>
+    </div>
+    <div class="problem-card">
+      <div class="num">02 / LANGUAGE IS MIXED</div>
+      <h3>Forms force one language.</h3>
+      <p>The update is Hindi, Hinglish, English, and a regional mix in the same sentence. A dropdown cannot hear “pandrah mason, aath helper, Shekhar chhutti pe.”</p>
+    </div>
+    <div class="problem-card">
+      <div class="num">03 / SAFETY GETS BURIED</div>
+      <h3>Checks have no single owner.</h3>
+      <p>Scaffolding, wiring, and PPE notes live in different chats. Payroll waits on attendance, and the project manager waits for a clean handoff.</p>
+    </div>
+  </div>
+  <div class="quote-band">
+    <div class="qmark">“</div>
+    <p><b>A supervisor should not become a data-entry clerk at 8:40am.</b> The fastest interface on site is the one already in their hand: their voice.</p>
+  </div>
+  <div class="insight-band">
+    <span class="tag">THE OPPORTUNITY</span>
+    <p>The first system a site touches every morning should already understand <b>how the site speaks.</b></p>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · PROBLEM</span><span>02</span></div>
+</section>
+
+<!-- 03 · Solution -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">THE SOLUTION</div></div></div>
+    <div class="slide-no"><b>03</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">VOICE IN · STRUCTURE OUT</p>
+  <h2>Speak once. Check the readback.<br><em>Save the day.</em></h2>
+  <div class="flow-row">
+    <div class="flow-step"><div class="step-num">STEP 01</div><h3>Hold to speak</h3><p>One natural update. Hindi, Hinglish, Devanagari, or a regional mix.</p></div>
+    <div class="flow-step"><div class="step-num">STEP 02</div><h3>Review the readback</h3><p>Attendance, people, pending, work, and safety in one structured summary.</p></div>
+    <div class="flow-step"><div class="step-num">STEP 03</div><h3>Fix only what is unclear</h3><p>Amber fields are questions. Correct one field; the rest stays intact.</p></div>
+    <div class="flow-step"><div class="step-num">STEP 04</div><h3>Commit the log</h3><p>One confirmed entry updates crew, pending arrivals, safety, and exports.</p></div>
+  </div>
+  <div class="solution-grid">
+    <div>
+      <ul class="check-list">
+        <li>One pass captures attendance, named-worker status, pending arrivals, work notes, and safety checks.</li>
+        <li>Spoken and visual readback before anything is saved.</li>
+        <li>Uncertainty is shown in amber, never silently guessed away.</li>
+        <li>Targeted corrections such as “Shekhar present” change only the mentioned field.</li>
+      </ul>
+      <div class="big-tagline">Voice is the interface. <span>The ledger is the product.</span></div>
+    </div>
+    <div class="solution-shot">
+      <img src="assets/hazri-drawer-noisy.png" alt="Hazri readback with amber uncertainty">
+      <div class="caption">NOISY AUDIO · PARSED FIELDS PRESERVED · AMBER = REVIEW</div>
+    </div>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · SOLUTION</span><span>03</span></div>
+</section>
+
+<!-- 04 · Product -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">THE PRODUCT</div></div></div>
+    <div class="slide-no"><b>04</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">ONE UPDATE · FIVE THINGS THE SITE NEEDS</p>
+  <h2>A 20-second update becomes<br>an auditable daily entry.</h2>
+  <div class="demo-grid">
+    <div class="demo-frame">
+      <img src="assets/hazri-main-desktop.png" alt="Hazri dashboard with daily log and safety queue">
+      <div class="caption">THE DAILY LEDGER · CREW · PENDING · SAFETY · HANDOFF</div>
+    </div>
+    <div class="demo-frame tall">
+      <img src="assets/hazri-drawer-noisy.png" alt="Hazri structured readback">
+      <div class="caption">THE REVIEW STEP · NOTHING SAVES UNTIL CONFIRM</div>
+    </div>
+  </div>
+  <div class="demo-chips">
+    <span class="chip">BLOCK B · FLOOR 3</span>
+    <span class="chip">15 MASONS · 8 HELPERS</span>
+    <span class="chip amber">SHEKHAR — ABSENT</span>
+    <span class="chip">ELECTRICAL CREW PENDING</span>
+    <span class="chip green">SCAFFOLDING TIE-OFF</span>
+  </div>
+  <div class="demo-note">Presets are deterministic demo inputs. Live Chrome/Edge speech uses the browser speech service; typed corrections work everywhere.</div>
+  <div class="footer"><span><b>HAZRI</b> · PRODUCT</span><span>04</span></div>
+</section>
+
+<!-- 05 · Users -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">USERS</div></div></div>
+    <div class="slide-no"><b>05</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">WHO FEELS THE PAIN FIRST</p>
+  <h2>Built for the people<br>who close the loop.</h2>
+  <div class="user-grid">
+    <div class="user-card">
+      <div class="user-icon">FM</div>
+      <div><h3>Site foreman / supervisor</h3><p>Speaks the update with gloves on, reviews the readback, and keeps the shift moving.</p><span class="win">WINS BACK 20–30 MINUTES</span></div>
+    </div>
+    <div class="user-card">
+      <div class="user-icon">JE</div>
+      <div><h3>Junior engineer</h3><p>Stops chasing WhatsApp threads. Gets one structured log and a clean end-of-shift handoff.</p><span class="win">ONE SOURCE OF TRUTH</span></div>
+    </div>
+    <div class="user-card">
+      <div class="user-icon">SS</div>
+      <div><h3>Safety supervisor</h3><p>Sees the open-check queue, closes items, and leaves an audit trail instead of a chat message.</p><span class="win">OWNER + STATUS PER CHECK</span></div>
+    </div>
+    <div class="user-card">
+      <div class="user-icon">PM</div>
+      <div><h3>Project manager / payroll</h3><p>Receives a handoff summary and a CSV without waiting for a paper register to be re-typed.</p><span class="win">FEWER DISPUTES</span></div>
+    </div>
+  </div>
+  <div class="wedge-band">
+    <p><b>Wedge:</b> daily hazri + safety queue — the two things a site cannot start without. <b>Not</b> another full ERP.</p>
+    <span>USER: SITE TEAM · BUYER: CONTRACTOR / PROJECT CONTROLS</span>
+  </div>
+  <div class="insight-band">
+    <span class="tag">ADOPTION PATH</span>
+    <p>Safety lead starts the queue → foreman speaks the daily hazri → payroll pulls the export. <b>One habit, three beneficiaries.</b></p>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · USERS</span><span>05</span></div>
+</section>
+
+<!-- 06 · How it works -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">HOW IT WORKS</div></div></div>
+    <div class="slide-no"><b>06</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">SMALL SURFACE AREA · CLEAR INTEGRATION BOUNDARY</p>
+  <h2>Voice in. Structure out.<br><em>No black box in the middle.</em></h2>
+  <div class="diagram">
+    <div class="node accent"><div class="node-label">01 / CAPTURE</div><strong>Browser voice</strong><small>Hold-to-speak, interim transcript, waveform. Presets when live voice is blocked.</small></div>
+    <div class="arrow-x">→</div>
+    <div class="node"><div class="node-label">02 / EXTRACT</div><strong>Deterministic parser</strong><small>Location, role counts, named status, pending, work, safety, uncertainty.</small></div>
+    <div class="arrow-x">→</div>
+    <div class="node"><div class="node-label">03 / REVIEW</div><strong>Readback + edit</strong><small>Spoken and visual summary. Amber flags. Targeted correction.</small></div>
+    <div class="arrow-x">→</div>
+    <div class="node"><div class="node-label">04 / COMMIT</div><strong>Daily ledger</strong><small>localStorage today. CSV, JSON, and handoff summary out.</small></div>
+  </div>
+  <div class="arch-cols">
+    <div class="arch-box">
+      <h3><span>TODAY</span> Zero runtime dependencies</h3>
+      <ul>
+        <li><b>Speech:</b> browser SpeechRecognition in Chrome/Edge on localhost or HTTPS; speechSynthesis for readback.</li>
+        <li><b>Parsing:</b> dependency-free <b>parser.js</b>, shared by the browser and Node tests.</li>
+        <li><b>State:</b> per-browser localStorage; seeded sites; no backend, auth, or analytics.</li>
+        <li><b>Runtime:</b> static files behind Docker on port 3000. No keys.</li>
+      </ul>
+    </div>
+    <div class="arch-box">
+      <h3><span>PRODUCTION</span> The model can change</h3>
+      <ul>
+        <li><b>Speech:</b> server-side STT with language ID and noise handling.</li>
+        <li><b>Extraction:</b> domain glossary + confidence scores + human review.</li>
+        <li><b>System:</b> auth, Postgres, audit trail, offline queue, payroll/ERP sync.</li>
+        <li><b>Trust:</b> every save keeps the transcript, parsed fields, edits, and reviewer.</li>
+      </ul>
+      <div class="risk-line"><b>Risk:</b> noise, accents, and regional coverage. <b>Mitigation:</b> readback + targeted correction is the product, not an afterthought.</div>
+    </div>
+  </div>
+  <div class="insight-band">
+    <span class="tag">WHY NOW</span>
+    <p>Every supervisor already carries a phone, and browser speech is good enough for a first draft. <b>The missing piece is a review loop that makes the draft safe to save.</b></p>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · ARCHITECTURE &amp; DEPENDENCIES</span><span>06</span></div>
+</section>
+
+<!-- 07 · Launch -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">LAUNCH PLAN</div></div></div>
+    <div class="slide-no"><b>07</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">ONE SITE · ONE SHIFT · ONE HABIT</p>
+  <h2>Start with one site.<br><em>Earn the second.</em></h2>
+  <div class="launch-grid">
+    <div class="timeline">
+      <div class="phase">
+        <div class="when">WEEK 0–2 / PILOT</div>
+        <h3>Put it in one real shift.</h3>
+        <p>1–2 sites, 10 supervisors. Baseline time per update, corrections per entry, safety items closed. Keep the demo preset for training; switch on live voice for volunteers.</p>
+      </div>
+      <div class="phase">
+        <div class="when">WEEK 3–6 / HARDEN</div>
+        <h3>Make the top 20 phrases boring.</h3>
+        <p>Expand the Hindi/regional glossary, add safety owners and due times, tighten the payroll CSV, and add a server-side transcript for audit.</p>
+      </div>
+      <div class="phase">
+        <div class="when">MONTH 2–3 / EXPAND</div>
+        <h3>One site becomes a portfolio.</h3>
+        <p>10 sites, project-manager dashboard, role-based access, and integrations with the contractor’s existing payroll or ERP. Price per site, not per seat.</p>
+      </div>
+      <div class="gtm-line"><span class="tag">GTM</span><span>Safety leads and site WhatsApp groups. Demo at shift handover. Free pilot; paid rollout after the first clean payroll cycle.</span></div>
+    </div>
+    <div class="metric-panel">
+      <p class="eyebrow">WHAT “WORKING” MEANS</p>
+      <div class="metric"><strong>&lt;30s</strong><span>median capture-to-save for a normal update</span></div>
+      <div class="metric"><strong>≥80%</strong><span>of fields accepted without correction</span></div>
+      <div class="metric"><strong>100%</strong><span>of safety checks with an owner and closure state</span></div>
+      <div class="metric"><strong>5+</strong><span>payroll exports per site per week</span></div>
+      <div class="metric"><strong>W2</strong><span>supervisor retention after the pilot</span></div>
+      <p class="note">Targets for the pilot, not claims about the prototype. The demo proves the loop; the pilot proves the habit.</p>
+    </div>
+  </div>
+  <div class="insight-band">
+    <span class="tag">PILOT ASK</span>
+    <p>One site, one safety lead, two weeks of shift data — and a baseline to prove the time saved.</p>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · LAUNCH PLAN</span><span>07</span></div>
+</section>
+
+<!-- 08 · Real vs next -->
+<section class="slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">HONEST STATUS</div></div></div>
+    <div class="slide-no"><b>08</b> / 09</div>
+  </div>
+  <p class="eyebrow orange">WHAT IS REAL TODAY — AND WHAT IS NEXT</p>
+  <h2>The review loop is the product.<br><em>The model can change.</em></h2>
+  <div class="real-grid">
+    <div class="real-col">
+      <h3>Working now <span>IN THE PROTOTYPE</span></h3>
+      <ul>
+        <li><b>Live browser voice</b> in Chrome/Edge, plus deterministic presets for any machine.</li>
+        <li><b>Hindi, Hinglish, Devanagari, and mixed-language parsing</b> for counts, people, pending, work, safety, block, and floor.</li>
+        <li><b>Spoken + visual readback</b>, editable fields, and targeted corrections that preserve everything else.</li>
+        <li><b>Amber uncertainty states</b> for noisy and ambiguous audio.</li>
+        <li><b>Daily log, multi-site state, safety queue, handoff, CSV/JSON</b>, and localStorage persistence.</li>
+        <li><b>Responsive UI</b> with keyboard focus handling and reduced-motion support.</li>
+      </ul>
+    </div>
+    <div class="real-col next">
+      <h3>Next <span>PRODUCTION PATH</span></h3>
+      <ul>
+        <li><b>Server-side speech + extraction</b> with a domain glossary, confidence scores, and transcript audit.</li>
+        <li><b>Accounts and roles</b> for supervisor, safety lead, project manager, and payroll.</li>
+        <li><b>Database and sync</b> across devices, with an offline queue for basements and remote sites.</li>
+        <li><b>Safety workflow</b> with owners, due times, evidence, and closure history.</li>
+        <li><b>Payroll/ERP integrations</b> and a project-manager portfolio view.</li>
+        <li><b>Regional language expansion</b> beyond the seeded Hindi/Hinglish vocabulary.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="truth-band">
+    <div class="mark">!</div>
+    <p><b>No inflated claims:</b> demo data is seeded, state is local to the browser, and there is no backend or auth. The prototype is built to prove the interaction: <b>voice → structured readback → targeted fix → confirmed log.</b></p>
+  </div>
+  <div class="footer"><span><b>HAZRI</b> · STATUS</span><span>08</span></div>
+</section>
+
+<!-- 09 · Close -->
+<section class="slide close-slide">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">H</div><div><div class="brand-name">hazri</div><div class="brand-sub">FIELD LOG / VOICE-FIRST</div></div></div>
+    <div class="slide-no"><b>09</b> / 09</div>
+  </div>
+  <p class="eyebrow">THE CLOSE</p>
+  <h1>The best interface on a site is the one you can use <em>with gloves on.</em></h1>
+  <div class="close-grid">
+    <div class="close-copy">
+      <p>Hazri turns a 20-second voice update into a reviewed, structured, exportable site record. The demo is working today. The next step is one real shift.</p>
+      <div class="chip-row">
+        <span class="chip orange">SPEAK ONCE</span>
+        <span class="chip">CHECK THE READBACK</span>
+        <span class="chip green">SAVE THE DAY</span>
+      </div>
+    </div>
+    <div class="cta-box">
+      <div class="label">RUN THE PROTOTYPE</div>
+      <code>docker compose up --build<br>http://localhost:3000</code>
+      <div class="foot">No keys. No forms. One review before save.<br>Chrome/Edge for live voice; presets everywhere.</div>
+    </div>
+  </div>
+  <div class="close-mark">H</div>
+  <div class="footer"><span><b>HAZRI</b> · VOICE-FIRST SITE LEDGER</span><span>HACKATHON PROTOTYPE · 2026</span></div>
+</section>
+
+</body>
+</html>

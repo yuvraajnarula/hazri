@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+tests
+submission
+README.md
+TODO.md
+brand-spec.md
+*.log
+.env
+.env.local
