@@ -113,6 +113,17 @@ body { background: var(--paper); }
   white-space: nowrap;
 }
 .net-chip.offline { color: var(--amber); background: var(--amber-pale); }
+
+.offline-queue-badge { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--amber-pale); border: 1px solid #eacb9d; border-radius: 999px; font-family: var(--mono); font-size: 8px; }
+.offline-queue-badge[data-processing="true"] { background: var(--green-pale); border-color: var(--green); }
+.queue-icon { font-size: 10px; animation: pulse 1.5s ease infinite; }
+.queue-count { color: #76501e; font-weight: 600; min-width: 1.2em; text-align: center; }
+.offline-queue-badge[data-processing="true"] .queue-count { color: var(--green); }
+.queue-retry { border: 0; background: transparent; color: #76501e; font-size: 12px; line-height: 1; padding: 0 4px; opacity: .7; }
+.queue-retry:hover { opacity: 1; color: var(--orange-deep); }
+.offline-queue-badge[data-processing="true"] .queue-retry { display: none; }
+@keyframes pulse { 50% { opacity: .5; } }
+
 .sound-toggle { border-radius: 6px; }
 .user-badge { background: var(--indigo); }
 

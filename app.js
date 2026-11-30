@@ -71,6 +71,35 @@
   const $ = (id) => document.getElementById(id);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
+  // Local copy of role definitions for hydrateDraftFromStructured
+  const ROLE_DEFS = [
+    { key: 'mason', label: 'Masons', singular: 'Mason', aliases: ['masons', 'mason', 'raj mistri', 'rajmistri', 'mistri', 'mistry', 'masonry'] },
+    { key: 'helper', label: 'Helpers', singular: 'Helper', aliases: ['helpers', 'helper', 'labourers', 'labourer', 'labour', 'labor', 'mazdoor', 'majdoor', 'mazdur'] },
+    { key: 'bar-bender', label: 'Bar-benders', singular: 'Bar-bender', aliases: ['bar benders', 'bar bender', 'bar-benders', 'bar-bender', 'barbenders', 'barbender', 'rebar worker', 'rebar', 'steel fixer', 'saria', 'sariya'] },
+    { key: 'electrician', label: 'Electrical', singular: 'Electrician', aliases: ['electricians', 'electrician', 'electrical', 'electric', 'bijli wala', 'bijli wale', 'bijli'] },
+    { key: 'plumber', label: 'Plumbing', singular: 'Plumber', aliases: ['plumbers', 'plumber', 'plumbing', 'nal wala'] },
+    { key: 'carpenter', label: 'Carpentry', singular: 'Carpenter', aliases: ['carpenters', 'carpenter', 'badhai', 'badhaiya'] },
+    { key: 'painter', label: 'Painting', singular: 'Painter', aliases: ['painters', 'painter', 'painting', 'paint'] },
+    { key: 'fitter', label: 'Fitters', singular: 'Fitter', aliases: ['fitters', 'fitter'] },
+    { key: 'welder', label: 'Welders', singular: 'Welder', aliases: ['welders', 'welder', 'welding'] },
+    { key: 'driver', label: 'Drivers', singular: 'Driver', aliases: ['drivers', 'driver'] },
+    { key: 'operator', label: 'Operators', singular: 'Operator', aliases: ['operators', 'operator', 'jcb operator'] },
+    { key: 'security', label: 'Security', singular: 'Security', aliases: ['security guard', 'security', 'guards', 'guard'] },
+    { key: 'supervisor', label: 'Supervisors', singular: 'Supervisor', aliases: ['supervisors', 'supervisor', 'foreman', 'thekedar', 'contractor'] }
+  ];
+
+  function formatCrewText(crew) {
+    return crew.map((item) => item.count + ' ' + String(item.label || item.role).toLowerCase()).join(' · ');
+  }
+
+  function formatPendingText(pending) {
+    return pending.map((item) => item.label + (item.count ? ' (' + item.count + ')' : '')).join(' · ');
+  }
+
+  function formatSafetyText(safety) {
+    return safety.map((item) => item.label).join(' · ');
+  }
+
   let state = null;
   let recognition = null;
   let correctionRecognition = null;
@@ -82,6 +111,11 @@
   let speakTimer = null;
   let lastFocused = null;
   let draftCounter = 0;
+
+  // Offline queue for recordings (Task 4)
+  let offlineQueue = [];
+  let isOnline = navigator.onLine;
+  const OFFLINE_QUEUE_KEY = 'hazri.offlineQueue.v1';
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>'"]/g, (char) => ({
@@ -188,6 +222,24 @@
             { role: 'electrician', label: 'Electrical', count: 4 },
             { role: 'plumber', label: 'Plumbing', count: 5 }
           ],
+          // Detailed worker roster for Task 2: Roster Check
+          workers: [
+            { id: 'w1', name: 'Ramesh', trade: 'mason', dailyRate: 800, status: 'present' },
+            { id: 'w2', name: 'Suresh', trade: 'mason', dailyRate: 800, status: 'present' },
+            { id: 'w3', name: 'Mahesh', trade: 'mason', dailyRate: 800, status: 'present' },
+            { id: 'w4', name: 'Rajesh', trade: 'mason', dailyRate: 800, status: 'absent' },
+            { id: 'w5', name: 'Mukesh', trade: 'helper', dailyRate: 600, status: 'present' },
+            { id: 'w6', name: 'Dinesh', trade: 'helper', dailyRate: 600, status: 'present' },
+            { id: 'w7', name: 'Rakesh', trade: 'helper', dailyRate: 600, status: 'present' },
+            { id: 'w8', name: 'Amit', trade: 'helper', dailyRate: 600, status: 'pending' },
+            { id: 'w9', name: 'Sunil', trade: 'bar-bender', dailyRate: 900, status: 'present' },
+            { id: 'w10', name: 'Anil', trade: 'bar-bender', dailyRate: 900, status: 'present' },
+            { id: 'w11', name: 'Vijay', trade: 'bar-bender', dailyRate: 900, status: 'present' },
+            { id: 'w12', name: 'Ajay', trade: 'bar-bender', dailyRate: 900, status: 'absent' },
+            { id: 'w13', name: 'Sanjay', trade: 'electrician', dailyRate: 1000, status: 'present' },
+            { id: 'w14', name: 'Deepak', trade: 'electrician', dailyRate: 1000, status: 'present' },
+            { id: 'w15', name: 'Arun', trade: 'plumber', dailyRate: 950, status: 'present' }
+          ],
           named: [
             { name: 'Shekhar', status: 'absent' },
             { name: 'Ramesh', status: 'present' },
@@ -213,6 +265,17 @@
             { role: 'bar-bender', label: 'Bar-benders', count: 4 },
             { role: 'electrician', label: 'Electrical', count: 3 },
             { role: 'plumber', label: 'Plumbing', count: 0 }
+          ],
+          workers: [
+            { id: 'w16', name: 'Ravi', trade: 'mason', dailyRate: 800, status: 'present' },
+            { id: 'w17', name: 'Suresh', trade: 'mason', dailyRate: 800, status: 'present' },
+            { id: 'w18', name: 'Karan', trade: 'helper', dailyRate: 600, status: 'present' },
+            { id: 'w19', name: 'Arjun', trade: 'helper', dailyRate: 600, status: 'pending' },
+            { id: 'w20', name: 'Rohit', trade: 'bar-bender', dailyRate: 900, status: 'present' },
+            { id: 'w21', name: 'Rahul', trade: 'bar-bender', dailyRate: 900, status: 'present' },
+            { id: 'w22', name: 'Vikas', trade: 'electrician', dailyRate: 1000, status: 'present' },
+            { id: 'w23', name: 'Vinod', trade: 'electrician', dailyRate: 1000, status: 'present' },
+            { id: 'w24', name: 'Ashok', trade: 'electrician', dailyRate: 1000, status: 'pending' }
           ],
           named: [
             { name: 'Ravi', status: 'present' },
@@ -278,6 +341,157 @@
 
   function firstOpenCheck(site) {
     return site.safety.find((item) => !item.done) || null;
+  }
+
+  function computeLabourCost(site) {
+    if (!site.workers || !site.workers.length) return 0;
+    return site.workers
+      .filter((w) => w.status === 'present')
+      .reduce((sum, w) => sum + (Number(w.dailyRate) || 0), 0);
+  }
+
+  function computeTotalCrewCount(site) {
+    if (!site.workers || !site.workers.length) return 0;
+    return site.workers.filter((w) => w.status === 'present').length;
+  }
+
+  function renderCostStrip() {
+    const site = currentSite();
+    const cost = computeLabourCost(site);
+    const crewCount = computeTotalCrewCount(site);
+    setText('costFigure', '<small>₹</small>' + cost.toLocaleString('en-IN'));
+    $('costRates').textContent = crewCount + ' present workers × illustrative daily rates';
+  }
+
+  /* ---------------------------------------------------------- offline queue */
+
+  function loadOfflineQueue() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (error) { /* noop */ }
+    return [];
+  }
+
+  function saveOfflineQueue() {
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(offlineQueue));
+    } catch (error) { /* noop */ }
+  }
+
+  function addToOfflineQueue(audioBlob, meta) {
+    const item = {
+      id: uid('queue'),
+      timestamp: Date.now(),
+      audioBlob: audioBlob, // Store as blob URL for demo
+      meta: meta || {},
+      status: 'queued',
+      retries: 0
+    };
+    offlineQueue.push(item);
+    saveOfflineQueue();
+    renderOfflineQueueBadge();
+    showToast('Queued offline — will transcribe when online');
+    return item;
+  }
+
+  function renderOfflineQueueBadge() {
+    const badge = $('offlineQueueBadge');
+    const count = $('offlineQueueCount');
+    if (!badge || !count) return;
+    
+    const queued = offlineQueue.filter(item => item.status === 'queued').length;
+    const processing = offlineQueue.filter(item => item.status === 'processing').length;
+    const total = queued + processing;
+    
+    if (total > 0) {
+      badge.hidden = false;
+      count.textContent = total;
+      badge.setAttribute('data-processing', processing > 0 ? 'true' : 'false');
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  async function processOfflineQueue() {
+    if (!isOnline) return;
+    if (!offlineQueue.length) return;
+    
+    const queuedItems = offlineQueue.filter(item => item.status === 'queued');
+    if (!queuedItems.length) return;
+
+    for (const item of queuedItems) {
+      if (!isOnline) break;
+      item.status = 'processing';
+      item.retries += 1;
+      saveOfflineQueue();
+      renderOfflineQueueBadge();
+
+      try {
+        // Convert blob URL back to blob for upload
+        let blob = item.audioBlob;
+        if (typeof blob === 'string' && blob.startsWith('blob:')) {
+          const response = await fetch(blob);
+          blob = await response.blob();
+        }
+        
+        const heard = await groqApi('/api/transcribe?lang=' + encodeURIComponent(groqLang()) + '&prompt=' + encodeURIComponent(vocabPrompt()), {
+          method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: blob
+        });
+        const text = String(heard.text || '').trim();
+        
+        if (text) {
+          // Refine
+          let refined = null;
+          try {
+            refined = await groqApi('/api/refine', { 
+              method: 'POST', 
+              body: JSON.stringify({ transcript: text, names: knownNames() }) 
+            });
+          } catch (e) { /* ignore refine errors */ }
+          
+          // Open draft with the result
+          openDraft(refined ? refined.clean : text, {
+            source: 'OFFLINE QUEUE',
+            raw: text,
+            changes: refined ? refined.changes : [],
+            refinedBy: refined ? 'groq' : 'local',
+            structured: refined ? refined.structured : null
+          });
+          
+          item.status = 'done';
+        } else {
+          item.status = 'failed';
+          item.error = 'No speech detected';
+        }
+      } catch (error) {
+        item.status = 'failed';
+        item.error = error.message || 'Upload failed';
+        if (item.retries < 3) {
+          // Re-queue for retry
+          item.status = 'queued';
+        }
+      }
+      
+      saveOfflineQueue();
+      renderOfflineQueueBadge();
+      await sleep(500); // Small delay between items
+    }
+    
+    // Clean up done items older than 1 hour
+    const oneHourAgo = Date.now() - 3600000;
+    offlineQueue = offlineQueue.filter(item => 
+      item.status !== 'done' || item.timestamp > oneHourAgo
+    );
+    saveOfflineQueue();
+    renderOfflineQueueBadge();
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   function showToast(message) {
@@ -469,6 +683,7 @@
     renderRoleList();
     renderChecks();
     renderLogs();
+    renderCostStrip();
   }
 
   function updateClock() {
@@ -925,6 +1140,16 @@
     let text = '';
     let source = 'GROQ WHISPER';
     let groqError = null;
+    
+    // If offline, queue the recording immediately
+    if (!isOnline) {
+      const blobUrl = URL.createObjectURL(blob);
+      addToOfflineQueue(blobUrl, { mode, type, lang: groqLang(), vocab: vocabPrompt() });
+      state.processing = false;
+      groqIdle('Offline — recording queued for upload when online');
+      return;
+    }
+
     try {
       const heard = await groqApi('/api/transcribe?lang=' + encodeURIComponent(groqLang()) + '&prompt=' + encodeURIComponent(vocabPrompt()), {
         method: 'POST', headers: { 'Content-Type': type.split(';')[0] }, body: blob
@@ -941,6 +1166,11 @@
       if (groqError) showToast(groqErrorMessage(groqError) + ' Using browser voice instead.');
     }
     if (!text) {
+      // Queue for retry if it was a network error
+      if (groqError && (groqError.message === 'groq_unreachable' || groqError.message === 'network')) {
+        const blobUrl = URL.createObjectURL(blob);
+        addToOfflineQueue(blobUrl, { mode, type, lang: groqLang(), vocab: vocabPrompt() });
+      }
       state.processing = false;
       groqIdle(groqError ? groqErrorMessage(groqError) + ' Try again or use a preset.' : 'No speech detected. Try again or use a preset.');
       return;
@@ -969,7 +1199,8 @@
       raw: text,
       changes: refined ? refined.changes : [],
       refinedBy: refined ? 'groq' : 'local',
-      asrConfidence: source === 'BROWSER VOICE' ? webConf : undefined
+      asrConfidence: source === 'BROWSER VOICE' ? webConf : undefined,
+      structured: refined ? refined.structured : null
     });
   }
 
@@ -1071,10 +1302,94 @@
     state.draft = draft;
     state.draftSource = opts.source || 'LIVE VOICE';
     state.draftTranscript = transcript;
+    
+    // Hydrate from structured data if available (from Groq refine)
+    if (opts.structured) {
+      hydrateDraftFromStructured(draft, opts.structured, site);
+    }
+    
     renderCleanup(raw, transcript, notes, opts);
     draftCounter += 1;
     applyDraftToUI(draft);
     openDrawer();
+  }
+
+  function hydrateDraftFromStructured(draft, structured, site) {
+    if (!structured) return;
+    
+    // Apply headcounts to crew
+    if (structured.headcounts && structured.headcounts.length) {
+      for (const hc of structured.headcounts) {
+        if (!hc.trade || !hc.count) continue;
+        const roleDef = ROLE_DEFS.find((r) => r.key === hc.trade || r.aliases.some((a) => a.toLowerCase() === hc.trade.toLowerCase()));
+        if (roleDef) {
+          const existing = draft.crew.find((c) => c.role === roleDef.key);
+          if (existing) {
+            existing.count = hc.count;
+          } else {
+            draft.crew.push({ role: roleDef.key, label: roleDef.label, singular: roleDef.singular, count: hc.count });
+          }
+        }
+      }
+      draft.fields.crew = formatCrewText(draft.crew);
+    }
+    
+    // Apply present_names to people
+    if (structured.present_names && structured.present_names.length) {
+      for (const name of structured.present_names) {
+        const existing = draft.people.find((p) => p.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          existing.status = 'present';
+        } else {
+          draft.people.push({ name, status: 'present', uncertain: false });
+        }
+      }
+    }
+    
+    // Apply absent_names to people
+    if (structured.absent_names && structured.absent_names.length) {
+      for (const name of structured.absent_names) {
+        const existing = draft.people.find((p) => p.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          existing.status = 'absent';
+        } else {
+          draft.people.push({ name, status: 'absent', uncertain: false });
+        }
+      }
+    }
+    
+    // Apply pending to pending array
+    if (structured.pending && structured.pending.length) {
+      for (const p of structured.pending) {
+        if (!draft.pending.some((item) => item.label.toLowerCase() === p.toLowerCase())) {
+          draft.pending.push({ label: p, role: null, count: null });
+        }
+      }
+      draft.fields.pending = formatPendingText(draft.pending);
+    }
+    
+    // Apply safety_flags to safety array
+    if (structured.safety_flags && structured.safety_flags.length) {
+      for (const flag of structured.safety_flags) {
+        if (!draft.safety.some((item) => item.label.toLowerCase() === flag.toLowerCase())) {
+          draft.safety.push({ key: 'custom:' + flag.toLowerCase(), label: flag });
+        }
+      }
+      draft.fields.safety = formatSafetyText(draft.safety);
+    }
+    
+    // Apply low_confidence_terms to uncertain
+    if (structured.low_confidence_terms && structured.low_confidence_terms.length) {
+      for (const term of structured.low_confidence_terms) {
+        draft.uncertain.push({ field: 'general', label: term, reason: 'Low confidence term from LLM: ' + term });
+      }
+    }
+    
+    // Recompute confidence and readback
+    const hasAny = draft.crew.length || draft.people.length || draft.pending.length || draft.work || draft.safety.length;
+    draft.confidence = draft.uncertain.length ? (draft.uncertain.length > 1 || !hasAny ? 'low' : 'medium') : (hasAny ? 'high' : 'low');
+    draft.confidenceLabel = draft.confidence === 'high' ? 'HIGH CONFIDENCE' : draft.confidence === 'medium' ? 'REVIEW NEEDED' : 'LOW CONFIDENCE';
+    draft.readback = generateReadback(draft.fields, draft.language, draft);
   }
 
   function openDrawer() {
@@ -1176,6 +1491,7 @@
 
     setText('readbackText', draft.readback);
     renderChips(draft.fields);
+    renderRosterCheck(draft);
   }
 
   function renderChips(fields) {
@@ -1200,6 +1516,93 @@
     $('chipsSafety').innerHTML = parsed.safety.length
       ? parsed.safety.map((item) => chip(item.label)).join('')
       : (fields.safety.trim() ? chip('Custom safety item', true) : '');
+  }
+
+  function renderRosterCheck(draft) {
+    const section = $('rosterCheckSection');
+    const toggle = $('rosterCheckToggle');
+    const panel = $('rosterCheckPanel');
+    const list = $('rosterCheckList');
+    const summary = $('rosterCheckSummary');
+    const costEl = $('rosterCheckCost');
+    
+    if (!section || !toggle || !panel || !list || !summary || !costEl) return;
+    
+    const site = currentSite();
+    if (!site.workers || !site.workers.length) {
+      section.hidden = true;
+      return;
+    }
+    
+    section.hidden = false;
+    
+    // Build worker list grouped by trade
+    const workersByTrade = {};
+    for (const worker of site.workers) {
+      if (!workersByTrade[worker.trade]) workersByTrade[worker.trade] = [];
+      workersByTrade[worker.trade].push(worker);
+    }
+    
+    const tradeOrder = ['mason', 'helper', 'bar-bender', 'electrician', 'plumber', 'carpenter', 'painter', 'fitter', 'welder', 'driver', 'operator', 'security', 'supervisor'];
+    const sortedTrades = Object.keys(workersByTrade).sort((a, b) => {
+      const ai = tradeOrder.indexOf(a);
+      const bi = tradeOrder.indexOf(b);
+      if (ai !== -1 && bi !== -1) return ai - bi;
+      if (ai !== -1) return -1;
+      if (bi !== -1) return 1;
+      return a.localeCompare(b);
+    });
+    
+    let html = '';
+    for (const trade of sortedTrades) {
+      const workers = workersByTrade[trade];
+      const roleDef = ROLE_DEFS.find((r) => r.key === trade);
+      const tradeLabel = roleDef ? roleDef.label : trade;
+      html += `<div class="roster-check-trade"><strong>${escapeHtml(tradeLabel)}</strong>`;
+      for (const worker of workers) {
+        const checked = worker.status === 'present';
+        html += `<label class="roster-check-row">
+          <input type="checkbox" data-worker-id="${escapeHtml(worker.id)}" ${checked ? 'checked' : ''}>
+          <span class="roster-check-name">${escapeHtml(worker.name)}</span>
+          <span class="roster-check-rate">₹${Number(worker.dailyRate).toLocaleString('en-IN')}</span>
+        </label>`;
+      }
+      html += '</div>';
+    }
+    list.innerHTML = html;
+    
+    // Update summary and cost
+    const presentCount = site.workers.filter((w) => w.status === 'present').length;
+    const totalCost = computeLabourCost(site);
+    summary.textContent = `${presentCount} / ${site.workers.length} workers present`;
+    costEl.textContent = `Est. ₹${totalCost.toLocaleString('en-IN')}/day`;
+    
+    // Toggle handler
+    toggle.onclick = () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      panel.hidden = expanded;
+      toggle.querySelector('.roster-check-chevron').textContent = expanded ? '▼' : '▲';
+    };
+    
+    // Checkbox handlers
+    list.onchange = (event) => {
+      const input = event.target.closest('input[data-worker-id]');
+      if (!input) return;
+      const workerId = input.dataset.workerId;
+      const worker = site.workers.find((w) => w.id === workerId);
+      if (worker) {
+        worker.status = input.checked ? 'present' : 'absent';
+        // Update summary and cost live
+        const newPresentCount = site.workers.filter((w) => w.status === 'present').length;
+        const newTotalCost = computeLabourCost(site);
+        summary.textContent = `${newPresentCount} / ${site.workers.length} workers present`;
+        costEl.textContent = `Est. ₹${newTotalCost.toLocaleString('en-IN')}/day`;
+        // Also update the main stats
+        renderCostStrip();
+        renderStats();
+      }
+    };
   }
 
   function refreshDraftFromFields(editedField) {
@@ -1847,6 +2250,13 @@
     });
 
     $('saveButton').addEventListener('click', saveDraft);
+    $('queueRetryBtn').addEventListener('click', () => {
+      if (isOnline) {
+        processOfflineQueue();
+      } else {
+        showToast('Still offline — will retry when online');
+      }
+    });
     $('voiceFixButton').addEventListener('click', () => openCorrection((state.draft?.uncertain || [])[0]?.field));
     $('alertFix').addEventListener('click', () => openCorrection((state.draft?.uncertain || [])[0]?.field));
     $('quickEditButton').addEventListener('click', quickEdit);
@@ -1952,6 +2362,34 @@
     }
     state = loadState();
     saveState();
+    
+    // Load offline queue (Task 4)
+    offlineQueue = loadOfflineQueue();
+    renderOfflineQueueBadge();
+    
+    // Online/offline event listeners
+    window.addEventListener('online', () => {
+      isOnline = true;
+      setText('netChip', 'ONLINE');
+      $('netChip').classList.remove('offline');
+      renderOfflineQueueBadge();
+      showToast('Back online — processing queued recordings…');
+      processOfflineQueue();
+    });
+    window.addEventListener('offline', () => {
+      isOnline = false;
+      setText('netChip', 'OFFLINE');
+      $('netChip').classList.add('offline');
+      renderOfflineQueueBadge();
+      showToast('Offline — recordings will be queued');
+    });
+    // Initial online state
+    isOnline = navigator.onLine;
+    if (!isOnline) {
+      setText('netChip', 'OFFLINE');
+      $('netChip').classList.add('offline');
+    }
+    
     bindEvents();
     renderAll();
     resetCapture();

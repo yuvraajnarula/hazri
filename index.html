@@ -34,6 +34,11 @@
       <div class="topbar-meta">
         <div class="ist-clock" id="istClock" title="Indian Standard Time">IST <b>--:--</b></div>
         <div class="net-chip" id="netChip">ONLINE</div>
+        <div class="offline-queue-badge" id="offlineQueueBadge" hidden title="Recordings queued for upload">
+          <span class="queue-icon">⏳</span>
+          <span class="queue-count" id="offlineQueueCount">0</span>
+          <button class="queue-retry" id="queueRetryBtn" aria-label="Retry queued uploads" title="Retry queue">↻</button>
+        </div>
         <button class="sound-toggle" id="soundToggle" aria-pressed="true" title="Toggle spoken readback">
           <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span id="soundLabel">AUDIO ON</span>
@@ -358,10 +363,23 @@
           <div class="correction-examples" id="correctionExamples"></div>
           <div class="correction-note">Only the fields you mention will change. Everything else stays as it is.</div>
         </div>
-        <div class="drawer-actions">
+<div class="drawer-actions">
           <button class="secondary-button" id="voiceFixButton"><span class="button-mic">●</span> Fix by voice</button>
           <button class="secondary-button" id="quickEditButton">Quick edit <span>⌘E</span></button>
-          <button class="save-button" id="saveButton">Confirm &amp; save <span>↗</span></button>
+          <button class="save-button" id="saveButton">Confirm & save <span>↗</span></button>
+        </div>
+        <div class="roster-check-section" id="rosterCheckSection">
+          <button class="roster-check-toggle" id="rosterCheckToggle" aria-expanded="false" aria-controls="rosterCheckPanel">
+            <span class="roster-check-label">Roster check</span>
+            <span class="roster-check-chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="roster-check-panel" id="rosterCheckPanel" hidden>
+            <div class="roster-check-header">
+              <span class="roster-check-summary" id="rosterCheckSummary"></span>
+              <span class="roster-check-cost" id="rosterCheckCost"></span>
+            </div>
+            <div class="roster-check-list" id="rosterCheckList"></div>
+          </div>
         </div>
         <div class="drawer-footnote"><span class="lock-mark">▣</span> Nothing is added to the daily log until you confirm.</div>
       </section>

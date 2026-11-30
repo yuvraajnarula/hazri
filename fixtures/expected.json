@@ -1,0 +1,235 @@
+{
+  "clips": [
+    {
+      "id": "clip-01",
+      "file": "clip-01.webm",
+      "description": "Clean Hinglish - basic crew count",
+      "transcript_keywords": ["block b", "floor 3", "15 mason", "8 helper", "shekhar", "absent", "electrical", "pending"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 }
+      ],
+      "present_names": [],
+      "absent_names": ["Shekhar"],
+      "pending": ["Electrical crew"],
+      "safety_flags": ["scaffolding", "wiring"],
+      "low_confidence_terms": []
+    },
+    {
+      "id": "clip-02",
+      "file": "clip-02.webm",
+      "description": "Noisy audio with machinery - self-correction on count",
+      "transcript_keywords": ["15 mason", "nahi nahi", "12 mason", "ramesh", "absent", "scaffolding", "pending"],
+      "headcounts": [
+        { "trade": "mason", "count": 12 }
+      ],
+      "present_names": [],
+      "absent_names": ["Ramesh"],
+      "pending": [],
+      "safety_flags": ["scaffolding"],
+      "low_confidence_terms": ["machinery noise"]
+    },
+    {
+      "id": "clip-03",
+      "file": "clip-03.webm",
+      "description": "Mixed language - Hindi numbers + English trades",
+      "transcript_keywords": ["pandrah mason", "aath helper", "shekhar", "chhutti", "electrical", "baaki", "wiring", "scaffold check"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 }
+      ],
+      "present_names": [],
+      "absent_names": ["Shekhar"],
+      "pending": ["Electrical crew"],
+      "safety_flags": ["wiring", "scaffolding"],
+      "low_confidence_terms": []
+    },
+    {
+      "id": "clip-04",
+      "file": "clip-04.webm",
+      "description": "Heavy drill noise - drops digit in count",
+      "transcript_keywords": ["block c", "floor 2", "drill noise", "mason", "helper", "suresh", "present", "bar-bender", "pending"],
+      "headcounts": [
+        { "trade": "mason", "count": 10 },
+        { "trade": "helper", "count": 5 },
+        { "trade": "bar-bender", "count": 6 }
+      ],
+      "present_names": ["Suresh"],
+      "absent_names": [],
+      "pending": ["Bar-bender crew"],
+      "safety_flags": [],
+      "low_confidence_terms": ["drill noise", "count unclear"]
+    },
+    {
+      "id": "clip-05",
+      "file": "clip-05.webm",
+      "description": "Traffic background - hesitations and filler words",
+      "transcript_keywords": ["um", "ah", "block a", "ground floor", "9 mason", "6 helper", "4 bar-bender", "ravi", "present", "suresh", "pending"],
+      "headcounts": [
+        { "trade": "mason", "count": 9 },
+        { "trade": "helper", "count": 6 },
+        { "trade": "bar-bender", "count": 4 }
+      ],
+      "present_names": ["Ravi"],
+      "absent_names": [],
+      "pending": ["Suresh", "Painting crew"],
+      "safety_flags": ["excavation", "ppe"],
+      "low_confidence_terms": ["traffic noise", "hesitation"]
+    },
+    {
+      "id": "clip-06",
+      "file": "clip-06.webm",
+      "description": "Chatter in background - multiple speakers",
+      "transcript_keywords": ["block b", "floor 3", "15 mason", "8 helper", "12 bar-bender", "4 electrician", "5 plumber", "mohan", "pending", "wiring", "after scaffold"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 },
+        { "trade": "bar-bender", "count": 12 },
+        { "trade": "electrician", "count": 4 },
+        { "trade": "plumber", "count": 5 }
+      ],
+      "present_names": [],
+      "absent_names": [],
+      "pending": ["Mohan", "Electrical crew"],
+      "safety_flags": ["wiring", "scaffolding"],
+      "low_confidence_terms": ["background chatter"]
+    },
+    {
+      "id": "clip-07",
+      "file": "clip-07.webm",
+      "description": "Self-correction on name - Shekhar to Suresh",
+      "transcript_keywords": ["shekhar", "nahi", "suresh", "absent", "electrical", "pending", "scaffolding"],
+      "headcounts": [],
+      "present_names": [],
+      "absent_names": ["Suresh"],
+      "pending": ["Electrical crew"],
+      "safety_flags": ["scaffolding"],
+      "low_confidence_terms": ["name correction"]
+    },
+    {
+      "id": "clip-08",
+      "file": "clip-08.webm",
+      "description": "Out-of-roster name - Kallu not in roster",
+      "transcript_keywords": ["block b", "floor 3", "15 mason", "8 helper", "kallu", "present", "electrical", "baaki"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 }
+      ],
+      "present_names": ["Kallu"],
+      "absent_names": [],
+      "pending": ["Electrical crew"],
+      "safety_flags": [],
+      "low_confidence_terms": ["out-of-roster name"]
+    },
+    {
+      "id": "clip-09",
+      "file": "clip-09.webm",
+      "description": "Fast speech - words run together",
+      "transcript_keywords": ["blockb", "floor3", "pandrahmason", "aathhelper", "shekharchhutti", "electricalpending"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 }
+      ],
+      "present_names": [],
+      "absent_names": ["Shekhar"],
+      "pending": ["Electrical crew"],
+      "safety_flags": [],
+      "low_confidence_terms": ["fast speech", "words merged"]
+    },
+    {
+      "id": "clip-10",
+      "file": "clip-10.webm",
+      "description": "Regional accent - Marathi mixed with Hindi",
+      "transcript_keywords": ["block b", "tisar majla", "pandrah mistri", "aath mazdoor", "shekhar", "chhutti", "bijli wale", "baaki"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 }
+      ],
+      "present_names": [],
+      "absent_names": ["Shekhar"],
+      "pending": ["Electrical crew"],
+      "safety_flags": [],
+      "low_confidence_terms": ["marathi accent", "regional terms"]
+    },
+    {
+      "id": "clip-11",
+      "file": "clip-11.webm",
+      "description": "Multiple corrections - count and name",
+      "transcript_keywords": ["12 mason", "nahi", "15 mason", "ramesh", "sorry", "suresh", "absent", "wiring", "scaffold check"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 }
+      ],
+      "present_names": [],
+      "absent_names": ["Suresh"],
+      "pending": [],
+      "safety_flags": ["wiring", "scaffolding"],
+      "low_confidence_terms": ["multiple corrections"]
+    },
+    {
+      "id": "clip-12",
+      "file": "clip-12.webm",
+      "description": "Low volume - whisper-like speech",
+      "transcript_keywords": ["block a", "ground floor", "9 mason", "6 helper", "4 bar-bender", "ravi", "present", "safety", "excavation"],
+      "headcounts": [
+        { "trade": "mason", "count": 9 },
+        { "trade": "helper", "count": 6 },
+        { "trade": "bar-bender", "count": 4 }
+      ],
+      "present_names": ["Ravi"],
+      "absent_names": [],
+      "pending": [],
+      "safety_flags": ["excavation"],
+      "low_confidence_terms": ["low volume", "whisper"]
+    },
+    {
+      "id": "clip-13",
+      "file": "clip-13.webm",
+      "description": "Wind noise - outdoor site recording",
+      "transcript_keywords": ["wind", "block c", "floor 2", "10 mason", "5 helper", "6 bar-bender", "mahesh", "absent", "electrical", "pending"],
+      "headcounts": [
+        { "trade": "mason", "count": 10 },
+        { "trade": "helper", "count": 5 },
+        { "trade": "bar-bender", "count": 6 }
+      ],
+      "present_names": [],
+      "absent_names": ["Mahesh"],
+      "pending": ["Electrical crew"],
+      "safety_flags": [],
+      "low_confidence_terms": ["wind noise", "outdoor"]
+    },
+    {
+      "id": "clip-14",
+      "file": "clip-14.webm",
+      "description": "Phone call quality - compressed audio",
+      "transcript_keywords": ["block b", "floor 3", "15 mason", "8 helper", "12 bar-bender", "shekhar", "chhutti", "ramesh", "present", "wiring", "scaffold"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 },
+        { "trade": "bar-bender", "count": 12 }
+      ],
+      "present_names": ["Ramesh"],
+      "absent_names": ["Shekhar"],
+      "pending": [],
+      "safety_flags": ["wiring", "scaffolding"],
+      "low_confidence_terms": ["phone quality", "compressed"]
+    },
+    {
+      "id": "clip-15",
+      "file": "clip-15.webm",
+      "description": "Complex update - all fields present",
+      "transcript_keywords": ["aria heights", "block b", "floor 3", "15 mason", "8 helper", "12 bar-bender", "4 electrician", "5 plumber", "shekhar", "absent", "ramesh", "present", "mohan", "pending", "electrical crew", "2 expected", "scaffolding tie-off", "east side", "wiring", "after scaffold", "ppe check"],
+      "headcounts": [
+        { "trade": "mason", "count": 15 },
+        { "trade": "helper", "count": 8 },
+        { "trade": "bar-bender", "count": 12 },
+        { "trade": "electrician", "count": 4 },
+        { "trade": "plumber", "count": 5 }
+      ],
+      "present_names": ["Ramesh"],
+      "absent_names": ["Shekhar"],
+      "pending": ["Mohan", "Electrical crew (2)"],
+      "safety_flags": ["scaffolding", "wiring", "ppe"],
+      "low_confidence_terms": []
+    }
+  ]
+}
