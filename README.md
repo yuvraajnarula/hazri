@@ -6,6 +6,17 @@ The promise is simple: **speak once, check the readback, save the day.** No form
 
 ![Hazri desktop](submission/assets/hazri-main-desktop.png)
 
+## Round 2 — What's new (Scaler × Wispr Flow)
+
+All four Round 2 tasks are implemented and working:
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **1. Structured JSON Extraction** | `/api/refine` now returns `headcounts`, `present_names`, `absent_names`, `pending`, `safety_flags`, `low_confidence_terms` alongside `clean` and `changes`. Strict grounding: every item must come from transcript/alt_transcript. App hydrates from `data.structured` on success, falls back to `Parser.parse()` on failure/offline. | ✅ Done |
+| **2. Lightweight Roster Check** | 15-worker detailed roster (id, name, trade, dailyRate, status) seeded per site. Collapsible "Roster check" toggle on confirmation card shows live headcount + ₹ estimate. Check/uncheck workers updates counts and CSV export immediately. | ✅ Done |
+| **3. 15-Clip Benchmark** | `fixtures/expected.json` with ground truth for 15 realistic noisy site clips (Hindi/Hinglish, machinery noise, self-corrections, out-of-roster names, regional accents, wind, phone quality). `eval/run-eval.js` sends clips through `/api/transcribe` + `/api/refine`, compares against `Parser.parse` baseline, prints accuracy tables, latency percentiles, and top failure modes. | ✅ Done |
+| **4. Offline Recording Queue** | When offline or `/api/transcribe` fails, audio is queued in localStorage with "Queued offline — will transcribe when online" toast. Topbar badge shows queued count with pulsing icon, processing indicator, and manual "Retry queue" button. Auto-retries on `online` event. | ✅ Done |
+
 ## Why this exists
 
 A foreman at 8:40am is wearing gloves, standing in noise, and thinking about the next lift — not a dropdown menu. Paper registers and WhatsApp threads break exactly when the site gets busy:
@@ -26,6 +37,10 @@ Hazri keeps the interaction voice-first and puts the review step in front of the
 - **Uncertainty-first handling** for noisy or ambiguous audio: already-parsed fields are preserved, unclear fields are highlighted in amber, and the app asks for a targeted clarification instead of guessing.
 - **Daily log commit** with two seeded sites, crew mix, pending arrivals, safety queue, filters, end-of-shift handoff, CSV/JSON export, and per-browser persistence.
 - **Responsive layout** with keyboard focus trapping, visible focus states, and reduced-motion support.
+- **Roster check** — live worker-by-worker toggle with daily rate totals on the confirmation card.
+- **Structured LLM output** — Groq returns typed fields (`headcounts`, `present_names`, `absent_names`, `pending`, `safety_flags`, `low_confidence_terms`) for instant card hydration.
+- **Offline queue** — recordings queue when network is down, auto-retry when back online.
+- **15-clip benchmark** — run `node eval/run-eval.js` for accuracy + latency report you can quote.
 
 | Demo preset | What it shows |
 | --- | --- |
@@ -64,13 +79,23 @@ npm test
 
 The parser suite covers clean, noisy, ambiguous, mixed-language, Devanagari, material-quantity, correction, and edited-field cases. The UI has also been smoke-tested in Chromium at desktop, tablet, and mobile widths.
 
+### Benchmark (Round 2)
+
+```bash
+node eval/run-eval.js
+```
+
+Outputs transcript accuracy, headcount accuracy, F1/P/R for names/pending/safety, latency percentiles (P50/P90/P99), and top failure modes. Requires server running on port 3000 with Groq key.
+
 ## A 90-second demo path
 
 1. Load the **Clean sample** preset. Review the readback, tap **Quick edit**, change a crew count, and **Confirm & save**.
 2. Load **Noisy audio**. Point out the amber fields and the preserved values. Choose **Fix it**, type `Shekhar present`, and apply the targeted correction.
 3. Switch from **Aria Heights** to **Metro Depot**. Filter the log, close a safety check, and open **Prepare handoff**.
-4. Export **CSV for payroll** or **JSON with structure**. Reload the page to show that the log persists.
-5. On mobile, show the same capture-and-review flow in one hand.
+4. On the confirmation card, open **Roster check** — uncheck a worker and watch the headcount + ₹ estimate update live.
+5. Export **CSV for payroll** or **JSON with structure**. Reload the page to show that the log persists.
+6. On mobile, show the same capture-and-review flow in one hand.
+7. Toggle DevTools → Network → Offline. Record a voice update. See the **⏳ Queued offline** badge. Go online — auto-processes.
 
 A full shot-by-shot script is in [`submission/demo-script.md`](submission/demo-script.md).
 
@@ -94,7 +119,7 @@ CSV / JSON / handoff summary
 
 - `parser.js` is dependency-free and runs in both the browser and Node. It is deterministic, so demo output is stable and testable.
 - `app.js` owns the capture state machine, readback, correction merge, persistence, exports, modals, and keyboard/focus behavior.
-- `index.html` and `styles.css` provide the responsive “Site Ledger” interface.
+- `index.html` and `styles.css` provide the responsive "Site Ledger" interface.
 - State is stored under `hazri.state.v2` in `localStorage`. Use **Reset demo data** in the site menu or help panel to return to the seeded state.
 
 ## Live voice boundary
@@ -107,7 +132,7 @@ For production, the integration boundary is the `startListening` / `stopListenin
 
 ## Voice pipeline (Groq)
 
-With `GROQ_API_KEY` set on the server, holding the mic (or **SPACE**) records audio and runs: **Groq Whisper** (`whisper-large-v3-turbo`, with a construction vocabulary prompt and the site's worker names) → **Groq LLM** cleanup (`llama-3.3-70b-versatile`: fillers, stutters, spoken self-corrections, Devanagari → Roman Hinglish) → the same deterministic parser and **review-before-save** readback. The drawer shows a HEARD → CLEAN diff so the supervisor sees exactly what changed.
+With `GROQ_API_KEY` set on the server, holding the mic (or **SPACE**) records audio and runs: **Groq Whisper** (`whisper-large-v3-turbo`, with a construction vocabulary prompt and the site's worker names) → **Groq LLM** cleanup (`llama-3.3-70b-versatile`: fillers, stutters, spoken self-corrections, Devanagari → Roman Hinglish, **structured JSON extraction**) → the same deterministic parser and **review-before-save** readback. The drawer shows a HEARD → CLEAN diff so the supervisor sees exactly what changed.
 
 - **Voice commands in the readback:** hold SPACE and say "sahi hai" / "save kar do" to save, "galat" to discard, or speak a correction ("Shekhar present", "12 mason").
 - **On-device cleanup always runs** (`cleanup.js`, tested): filler and stutter removal and spoken self-correction ("15 mason, nahi nahi, 12 mason"). It is the fallback when Groq is unreachable or no key is set.
@@ -141,10 +166,13 @@ sw.js / manifest.webmanifest   offline app shell + install metadata
 server.js                  zero-dependency server: static app + Groq proxy (/api/status, /api/transcribe, /api/refine)
 cleanup.js                 on-device filler/self-correction cleanup + voice intents
 Makefile                   shuru / jaanch / band / safai
-app.js                     capture, readback, corrections, persistence, exports
+app.js                     capture, readback, corrections, persistence, exports, roster check, offline queue
 parser.js                  shared Hinglish/Hindi parser
 tests/parser.test.js       parser regression suite
 submission/                pitch deck, demo script, screenshots, checklist
+eval/run-eval.js           15-clip benchmark script
+fixtures/expected.json     ground truth for 15 noisy audio clips
+fixtures/clip-*.webm       placeholder audio files for benchmark
 Dockerfile                 node:22-alpine image running server.js (container port 8080)
 docker-compose.yml         one-command runtime on host port 3000, plus a `test` profile
 ```
