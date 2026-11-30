@@ -157,10 +157,11 @@ The next production step is a small server-side extraction service with a domain
 
 ## Submission assets
 
-- [`submission/Hazri-pitch-deck.pdf`](submission/Hazri-pitch-deck.pdf) — problem, solution, users, dependencies, launch plan.
+- [`submission/Hazri-pitch-deck.pdf`](submission/hazri-pitch-deck.pdf) — problem, solution, users, dependencies, launch plan.
 - [`submission/pitch-deck.html`](submission/pitch-deck.html) — editable deck source.
-- [`submission/demo-script.md`](submission/demo-script.md) — ≤3 minute recording script and YouTube metadata.
 - [`submission/submission-checklist.md`](submission/submission-checklist.md) — final GitHub/YouTube/deck checks.
 - [`submission/assets/`](submission/assets/) — desktop and mobile screenshots used in this README and the deck.
+- [`submission - yt video`](https://youtu.be/hh820DXqbys) — YT video for demonstration
+- [`submission - demo link `](https://hazri-jet.vercel.app/) — Live link for demonstration
 
 Before submitting, add the public GitHub repository URL and the unlisted YouTube demo URL to the checklist and the repository description.
