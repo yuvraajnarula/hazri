@@ -3,26 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1D252C" />
+  <meta name="theme-color" content="#0f1226" />
+  <meta name="application-name" content="Hazri" />
+  <meta property="og:title" content="Hazri — बोलिए, हाज़री लग गई" />
+  <meta property="og:description" content="Voice-first attendance and safety ledger for Indian construction sites. Hindi, Hinglish and regional speech in; a reviewed, payroll-ready log out." />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <meta name="description" content="Hazri is a voice-first attendance and safety log for construction sites. Speak in Hindi or Hinglish; review the structured readback; save the daily log." />
-  <title>Hazri — Voice-first site ledger</title>
+  <title>Hazri · हाज़री — Voice-first site ledger for Indian sites</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23EA6B2D'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='40' font-weight='700' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="premium.css" />
+  <script src="boot.js"></script>
 </head>
 <body>
   <div class="app-shell">
+    <div class="tricolor" aria-hidden="true"></div>
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true"><span>H</span></div>
         <div>
-          <div class="brand-name">hazri</div>
+          <div class="brand-name">hazri<small lang="hi">हाज़री</small></div>
           <div class="brand-caption">field log / v1.0</div>
         </div>
       </div>
       <div class="topbar-meta">
+        <div class="ist-clock" id="istClock" title="Indian Standard Time">IST <b>--:--</b></div>
+        <div class="net-chip" id="netChip">ONLINE</div>
         <button class="sound-toggle" id="soundToggle" aria-pressed="true" title="Toggle spoken readback">
           <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span id="soundLabel">AUDIO ON</span>
@@ -34,8 +45,11 @@
         <div class="user-badge" title="Signed in as site supervisor">RK</div>
       </div>
     </header>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack">
+      <span class="deva" lang="hi">सुरक्षा पहले</span><span>Bengaluru</span><span>Gurugram</span><span>Pune</span><span>Hyderabad</span><span>Mumbai</span><span>Chennai</span><span>Kolkata</span><span class="deva" lang="hi">आज की हाज़री</span><span>Hindi · Hinglish · मराठी · தமிழ் · తెలుగు · ಕನ್ನಡ · বাংলা · ଓଡ଼ିଆ</span><span>Speak once · check the readback · save the day</span>
+    </div></div>
 
-    <main class="main-content">
+    <main class="main-content" id="top">
       <section class="context-strip" aria-label="Active site context">
         <div class="context-primary">
           <span class="eyebrow">ACTIVE SITE / SHIFT 01</span>
@@ -61,9 +75,20 @@
 
       <section class="hero-grid">
         <div class="intro-block">
-          <p class="eyebrow orange-eyebrow">VOICE-FIRST SITE LOGGING</p>
+          <p class="eyebrow orange-eyebrow">VOICE-FIRST SITE LOGGING · भारत की साइटों के लिए</p>
           <h1>Say what happened.<br><em>Keep the site moving.</em></h1>
-          <p class="intro-copy">Log hazri, open safety checks, and crew updates without taking your hands off the work. Hazri reads back what it heard before anything is saved.</p>
+          <p class="hero-hindi" lang="hi">बोलिए, हाज़री लग गई।</p>
+          <p class="intro-copy">Log hazri, open safety checks and crew updates without taking your hands off the work. Hazri reads back what it heard before anything is saved.</p>
+          <div class="hero-cta">
+            <a class="cta-primary" href="#capturePanel">Try it with your voice <span>↗</span></a>
+            <a class="cta-ghost" href="#how">See how it works</a>
+          </div>
+          <div class="trust-row" aria-label="Highlights">
+            <span class="trust-chip"><i></i>No API key</span>
+            <span class="trust-chip"><i></i>Works offline once loaded</span>
+            <span class="trust-chip"><i></i>WhatsApp-free</span>
+            <span class="trust-chip"><i></i>Payroll CSV</span>
+          </div>
           <div class="mode-note" id="modeNote"><span class="note-marker">i</span><span>Live browser speech is available in Chrome or Edge. Demo presets work everywhere, with no key.</span></div>
         </div>
 
@@ -144,6 +169,15 @@
         </article>
       </section>
 
+      <section class="cost-strip reveal" id="costStrip" aria-label="Estimated labour cost today">
+        <div>
+          <span class="cost-label">LABOUR COST TODAY · ESTIMATE</span>
+          <div class="cost-figure" id="costFigure"><small>₹</small>0</div>
+        </div>
+        <div class="cost-rates" id="costRates">Computed from today's crew counts at illustrative daily rates.</div>
+        <span class="cost-note">Illustrative rates</span>
+      </section>
+
       <section class="workspace-grid">
         <div class="log-column">
           <div class="section-heading">
@@ -189,7 +223,63 @@
           </div>
         </aside>
       </section>
+
+      <section class="band reveal" id="how" aria-labelledby="howTitle">
+        <div class="band-head">
+          <div><span class="eyebrow orange-eyebrow">KAISE KAAM KARTA HAI · HOW IT WORKS</span><h2 id="howTitle">Foreman bolta hai, <em>ledger</em> likhta hai.</h2></div>
+          <p>Three beats, built for a person in gloves at 8:40am: speak, verify, save. Nothing reaches the register until a human says “sahi hai”.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-num" lang="hi">०१</div><h3>Bolo — hold &amp; speak</h3><p>“Block B third floor pe 15 mason aur 8 helper aaye hain.” Hindi, Hinglish or Devanagari. No dropdowns, no forms.</p></article>
+          <article class="step"><div class="step-num" lang="hi">०२</div><h3>Suno — check the readback</h3><p>Hazri reads the structured log back in your language. Unclear fields turn amber instead of being guessed; fix them with <code>Shekhar present</code>.</p></article>
+          <article class="step"><div class="step-num" lang="hi">०३</div><h3>Save — hazri darj</h3><p>One tap commits crew, pending arrivals and safety checks. Export a payroll CSV for the munshi or a handoff note for the PM.</p></article>
+        </div>
+      </section>
+
+      <section class="band reveal" id="languages" aria-labelledby="langTitle">
+        <div class="band-head">
+          <div><span class="eyebrow orange-eyebrow">ZUBAAN · LANGUAGES</span><h2 id="langTitle">Har site ki <em>apni</em> zubaan.</h2></div>
+          <p>The mic listens in eight Indian languages today. Structured parsing is deepest for Hindi and Hinglish; the rest are honest about where they stand.</p>
+        </div>
+        <div class="lang-wall">
+          <article class="lang-card feature"><div class="lang-name"><span>हिंदी · Hindi</span></div><div class="lang-phrase" lang="hi">आज पंद्रह मिस्त्री और आठ हेल्पर आए हैं।</div><span class="lang-state live">LISTEN + PARSE</span></article>
+          <article class="lang-card feature"><div class="lang-name"><span>Hinglish</span></div><div class="lang-phrase">Aaj 15 mason aur 8 helper aaye hain, electrical baaki hai.</div><span class="lang-state live">LISTEN + PARSE</span></article>
+          <article class="lang-card"><div class="lang-name"><span>मराठी · Marathi</span></div><div class="lang-phrase" lang="mr">आज पंधरा मिस्त्री आले आहेत.</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+          <article class="lang-card"><div class="lang-name"><span>தமிழ் · Tamil</span></div><div class="lang-phrase" lang="ta">இன்று பதினைந்து மேஸ்திரிகள் வந்துள்ளனர்.</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+          <article class="lang-card"><div class="lang-name"><span>తెలుగు · Telugu</span></div><div class="lang-phrase" lang="te">ఈ రోజు పదిహేను మంది మేస్త్రీలు వచ్చారు.</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+          <article class="lang-card"><div class="lang-name"><span>ಕನ್ನಡ · Kannada</span></div><div class="lang-phrase" lang="kn">ಇಂದು ಹದಿನೈದು ಮೇಸ್ತ್ರಿಗಳು ಬಂದಿದ್ದಾರೆ.</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+          <article class="lang-card"><div class="lang-name"><span>বাংলা · Bengali</span></div><div class="lang-phrase" lang="bn">আজ পনেরো জন মিস্ত্রি এসেছেন।</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+          <article class="lang-card"><div class="lang-name"><span>ଓଡ଼ିଆ · Odia</span></div><div class="lang-phrase" lang="or">ଆଜି ପନ୍ଦର ଜଣ ମିସ୍ତ୍ରୀ ଆସିଛନ୍ତି।</div><span class="lang-state road">LISTEN · PARSE ON ROADMAP</span></article>
+        </div>
+        <p class="lang-note">Sample phrases are illustrative. Live recognition depends on your browser's speech service (Chrome or Edge); presets work everywhere.</p>
+      </section>
+
+      <section class="band reveal" id="reality" aria-labelledby="realityTitle">
+        <div class="band-head">
+          <div><span class="eyebrow orange-eyebrow">ZAMEEN KI HAQEEQAT · SITE REALITY</span><h2 id="realityTitle">Built for the <em>messy middle</em> of a shift.</h2></div>
+          <p>Dust, noise, patchy 4G, a ₹8,000 phone and a WhatsApp group with 300 unread messages. This is the environment Hazri is designed around.</p>
+        </div>
+        <div class="reality">
+          <div class="reality-item"><span class="tag" lang="hi">कमज़ोर नेटवर्क</span><h3>Light and offline-tolerant</h3><p>Static app with zero runtime dependencies. After the first load it installs to the home screen and keeps working without a signal.</p></div>
+          <div class="reality-item"><span class="tag" lang="hi">व्हाट्सऐप से मुक्ति</span><h3>One log, not forty threads</h3><p>Crew, pending arrivals and safety items land in a single structured record instead of being buried in group chats.</p></div>
+          <div class="reality-item"><span class="tag" lang="hi">मुंशी के लिए</span><h3>Payroll-ready export</h3><p>CSV for the accounts desk and JSON for systems, generated from the reviewed log. Labour cost is estimated live from today's crew.</p></div>
+          <div class="reality-item"><span class="tag" lang="hi">शोर और धूल</span><h3>Uncertainty-first parsing</h3><p>Noisy audio never silently corrupts the register: parsed fields are preserved and doubtful ones are flagged for a quick fix.</p></div>
+          <div class="reality-item"><span class="tag" lang="hi">सुरक्षा पहले</span><h3>A safety queue with an owner</h3><p>Scaffold tie-offs, temporary wiring and permit checks become open items that stay visible until someone closes them.</p></div>
+          <div class="reality-item"><span class="tag" lang="hi">आगे की राह</span><h3>Muster-roll &amp; compliance <span class="roadmap-pill">ROADMAP</span></h3><p>Registers aligned to building-and-other-construction-workers rules and worker-ID linking are planned, not built in this prototype.</p></div>
+        </div>
+      </section>
+
+      <section class="cta-band reveal" aria-label="Try Hazri">
+        <h2>Chalo, ek baar <em style="font-family:var(--serif);color:var(--orange)">bol</em> ke dekhein.</h2>
+        <span class="deva" lang="hi">माइक दबाइए, बाकी हाज़री सँभाल लेगी।</span>
+        <a class="cta-primary" href="#top">Back to the live capture <span>↑</span></a>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div><strong>hazri</strong> <span class="deva" lang="hi">हाज़री</span><br>Voice-first site ledger · hackathon prototype.</div>
+      <div class="mono">बनाया भारत में · Built in Bharat · No keys · No tracking</div>
+    </footer>
 
     <div class="confirmation-drawer" id="confirmationDrawer" aria-hidden="true">
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -325,5 +415,6 @@
   <noscript><div class="noscript-note">Hazri needs JavaScript for the voice readback and daily log. Please enable it.</div></noscript>
   <script src="parser.js"></script>
   <script src="app.js"></script>
+  <script src="enhance.js"></script>
 </body>
 </html>

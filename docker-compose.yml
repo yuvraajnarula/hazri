@@ -1,6 +1,35 @@
+# Hazri — `docker compose up --build`, then open http://localhost:3000
+# Starts with no .env and no secret keys. Override the host port with HAZRI_PORT.
+name: hazri
+
 services:
   hazri:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hazri:latest
+    container_name: hazri-web
     ports:
-      - "3000:3000"
+      - "${HAZRI_PORT:-3000}:8080"
+    environment:
+      HAZRI_PUBLIC_PORT: "${HAZRI_PORT:-3000}"
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # `docker compose --profile test run --rm test` — runs the parser + helper test suites.
+  test:
+    profiles: ["test"]
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app:ro
+    command: ["npm", "test"]

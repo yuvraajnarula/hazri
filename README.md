@@ -43,9 +43,16 @@ Hazri keeps the interaction voice-first and puts the review step in front of the
 docker compose up --build
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. No `.env`, no keys. Prefer Hindi? `make shuru` (start), `make jaanch` (test), `make band` (stop), `make safai` (clean).
 
-The app starts with no `.env` file and no secret keys. Docker exposes port `3000`.
+What the container does:
+
+- **Small and unprivileged** — `nginx-unprivileged` on Alpine, runs as a non-root user, all Linux capabilities dropped, `no-new-privileges`.
+- **Built for patchy 4G** — gzip on, short cache for assets, always-revalidated `index.html` and `sw.js`.
+- **Hardened by default** — CSP, `nosniff`, referrer policy, and a Permissions-Policy that allows the microphone for this origin only.
+- **Self-checking** — `/healthz` endpoint plus a Docker healthcheck; a friendly `हाज़री` banner in the logs.
+- **Tests in a throwaway container** — `docker compose --profile test run --rm test`.
+- **Port override** — `HAZRI_PORT=8080 docker compose up` (see `.env.example`).
 
 ### Local, without Docker
 
@@ -54,7 +61,7 @@ python -m http.server 3000
 # or: npm start  (also needs Python 3)
 ```
 
-Then open <http://localhost:3000>. The app is a static site with zero runtime dependencies.
+Then open <http://localhost:3000>. The app is a static site with zero runtime dependencies. Open it on `localhost` (or HTTPS) to get the offline/installable PWA behaviour.
 
 ### Tests
 
@@ -105,6 +112,14 @@ If live voice is blocked or unsupported, the presets, parser, readback, correcti
 
 For production, the integration boundary is the `startListening` / `stopListening` pair in `app.js`. A server-side speech-to-text service and domain-specific extraction model can replace the browser path without changing the review UI.
 
+## Made for Indian sites
+
+- **Look and feel** — haldi-cream paper, indigo ink and kesari signal colour; Devanagari display type; a jaali-style lattice; a tricolour hairline; live IST clock; Indian digit grouping (₹12,34,567).
+- **Language wall** — the mic can listen in Hindi, English, Marathi, Odia, Kannada, Bengali, Tamil and Telugu. Structured parsing is deepest for Hindi/Hinglish today; the other languages are marked as roadmap on the page, not oversold.
+- **Labour-cost estimate in ₹** — derived live from today's crew counts at *illustrative* daily rates (see `enhance.js`; these are not market data).
+- **Offline-tolerant PWA** — `manifest.webmanifest` + `sw.js` cache the app shell so the ledger opens without a signal and can be added to the home screen.
+- **Not built (roadmap)** — muster-roll style registers for construction-worker regulations and worker-ID linking.
+
 ## Privacy and data
 
 - The prototype has no backend, accounts, or analytics.
@@ -115,14 +130,19 @@ For production, the integration boundary is the `startListening` / `stopListenin
 ## Repository map
 
 ```text
-index.html                 app shell and dialogs
-styles.css                 Site Ledger visual system + responsive states
+index.html                 app shell, dialogs, marketing sections
+styles.css                 Site Ledger base visual system
+premium.css                Bharat re-skin: tokens, hero, capture panel, new sections
+enhance.js                 IST clock, ticker, reveal, ₹ estimate, PWA registration
+sw.js / manifest.webmanifest   offline app shell + install metadata
+docker/                    nginx config + startup banner
+Makefile                   shuru / jaanch / band / safai
 app.js                     capture, readback, corrections, persistence, exports
 parser.js                  shared Hinglish/Hindi parser
 tests/parser.test.js       parser regression suite
 submission/                pitch deck, demo script, screenshots, checklist
-Dockerfile                 static Python server on port 3000
-docker-compose.yml         one-command runtime
+Dockerfile                 nginx-unprivileged static image (container port 8080)
+docker-compose.yml         one-command runtime on host port 3000, plus a `test` profile
 ```
 
 ## What is intentionally not built

@@ -1,11 +1,15 @@
 .git
 .gitignore
+.env
+.env.local
+!.env.example
 node_modules
 tests
 submission
+docker-compose.yml
+Dockerfile
+Makefile
 README.md
 TODO.md
 brand-spec.md
 *.log
-.env
-.env.local
