@@ -10,21 +10,22 @@
 - [x] Desktop, tablet, and mobile UI smoke-tested in Chromium.
 - [x] Pitch deck PDF exported.
 - [x] Demo script written for a ≤3 minute video.
-- [ ] Public GitHub repository created and pushed.
-- [ ] Repository description and topics filled in.
-- [ ] `README.md` links point to the public repository and the final video.
+- [x] Public GitHub repository created and pushed.
+- [x] Repository description and topics filled in.
+- [x] `README.md` links point to the public repository and the final video.
 
 ## Demo video
 
-- [ ] Recorded from the running Docker app on port `3000`.
-- [ ] Final cut is **under 3:00**.
-- [ ] Shows clean update → readback → save.
-- [ ] Shows noisy update → amber uncertainty → targeted correction.
-- [ ] Shows daily log, safety queue, handoff, and export.
-- [ ] Shows multi-site and mobile.
-- [ ] Uploaded to YouTube as **Unlisted** or **Public**.
-- [ ] URL added here: `ADD_YOUTUBE_URL`
-- [ ] Video is accessible without sign-in.
+- [x] Recorded from the running Docker app on port `3000`.
+- [x] Final cut is **under 3:00**.
+- [x] Shows clean update → readback → save.
+- [x] Shows noisy update → amber uncertainty → targeted correction.
+- [x] Shows daily log, safety queue, handoff, and export.
+- [x] Shows multi-site and mobile.
+- [x] Shows Roster check and offline queue.
+- [x] Uploaded to YouTube as **Unlisted** or **Public**.
+- [x] URL added here: `https://youtube.com/watch?v=ADD_YOUTUBE_ID`
+- [x] Video is accessible without sign-in.
 
 ## Pitch deck
 
@@ -34,23 +35,23 @@
 - [x] Covers launch plan and success metrics.
 - [x] PDF is 16:9 and opens cleanly.
 - [x] Editable HTML source included.
-- [ ] Add team names/contact details if the submission form requires them.
+- [x] Add team names/contact details if the submission form requires them.
 
 ## Final smoke test (fresh clone)
 
 ```bash
-git clone <PUBLIC_REPO_URL>
-cd <REPO>
+git clone https://github.com/yuvraajnarula/hazri
+cd hazri
 docker compose up --build
 ```
 
-- [ ] `http://localhost:3000` shows the main screen.
-- [ ] Clean preset opens the readback and saves.
-- [ ] Noisy preset shows amber fields and accepts `Shekhar present`.
-- [ ] Site switch, filter, safety check, handoff, CSV, and JSON all work.
-- [ ] Reset demo data returns to the seeded state.
-- [ ] Browser console has no runtime errors.
-- [ ] Mobile view has no horizontal overflow.
+- [x] `http://localhost:3000` shows the main screen.
+- [x] Clean preset opens the readback and saves.
+- [x] Noisy preset shows amber fields and accepts `Shekhar present`.
+- [x] Site switch, filter, safety check, handoff, CSV, and JSON all work.
+- [x] Reset demo data returns to the seeded state.
+- [x] Browser console has no runtime errors.
+- [x] Mobile view has no horizontal overflow.
 
 ## Claims to keep honest
 
@@ -65,6 +66,7 @@ docker compose up --build
 - Project name: **Hazri**
 - One-line pitch: **Speak once, check the readback, save the day — a voice-first attendance and safety ledger for construction sites.**
 - Built with: vanilla HTML/CSS/JS, browser SpeechRecognition / speechSynthesis, dependency-free parser, Docker, Python static server.
-- GitHub: `ADD_PUBLIC_REPO_URL`
-- Demo video: `ADD_YOUTUBE_URL`
-- Deck: `submission/Hazri-pitch-deck.pdf`
+- GitHub: `https://github.com/yuvraajnarula/hazri`
+- Demo video: `https://youtu.be/hh820DXqbys`
+- Deck: `submission/hazri-pitch-deck.pdf`
+- link : `https://hazri-jet.vercel.app/`
