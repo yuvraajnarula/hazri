@@ -1,5 +1,5 @@
 # Hazri — `docker compose up --build`, then open http://localhost:3000
-# Starts with no .env and no secret keys. Override the host port with HAZRI_PORT.
+# Starts with no .env and no secret keys. Set GROQ_API_KEY (in .env or your shell) to turn on Groq voice.
 name: hazri
 
 services:
@@ -13,6 +13,9 @@ services:
       - "${HAZRI_PORT:-3000}:8080"
     environment:
       HAZRI_PUBLIC_PORT: "${HAZRI_PORT:-3000}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_STT_MODEL: "${GROQ_STT_MODEL:-whisper-large-v3-turbo}"
+      GROQ_LLM_MODEL: "${GROQ_LLM_MODEL:-llama-3.3-70b-versatile}"
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -25,7 +28,7 @@ services:
       retries: 3
       start_period: 5s
 
-  # `docker compose --profile test run --rm test` — runs the parser + helper test suites.
+  # `docker compose --profile test run --rm test` — parser, cleanup, helper and server tests.
   test:
     profiles: ["test"]
     image: node:22-alpine

@@ -84,7 +84,7 @@
             <a class="cta-ghost" href="#how">See how it works</a>
           </div>
           <div class="trust-row" aria-label="Highlights">
-            <span class="trust-chip"><i></i>No API key</span>
+            <span class="trust-chip"><i></i>Runs without keys</span>
             <span class="trust-chip"><i></i>Works offline once loaded</span>
             <span class="trust-chip"><i></i>WhatsApp-free</span>
             <span class="trust-chip"><i></i>Payroll CSV</span>
@@ -121,7 +121,7 @@
               <span class="mic-ring ring-one"></span><span class="mic-ring ring-two"></span>
             </button>
             <div class="voice-prompt" id="voicePrompt">Hold to speak naturally</div>
-            <div class="voice-subprompt" id="voiceSubprompt">Hindi · Hinglish · regional mix supported</div>
+            <div class="voice-subprompt" id="voiceSubprompt">Hold the mic or SPACE · Hindi · Hinglish · regional mix</div>
           </div>
           <div class="transcript-box" id="transcriptBox">
             <div class="transcript-label">
@@ -300,6 +300,7 @@
             <div class="readback-meta"><span id="sourceBadge">LIVE VOICE</span><span id="languageBadge">HINGLISH</span></div>
           </div>
         </div>
+        <div class="cleanup-diff" id="cleanupDiff" hidden></div>
         <div class="uncertainty-alert" id="uncertaintyAlert">
           <span class="alert-icon">!</span>
           <span id="uncertaintyText">One field needs your attention. Already-parsed details are preserved.</span>
@@ -381,7 +382,7 @@
           <div><strong>03</strong><span>Fix only the unclear part, then confirm the daily log.</span></div>
         </div>
         <div class="help-note">
-          <strong>Live voice:</strong> Chrome or Edge, on localhost or HTTPS. Audio is handled by the browser speech service; Hazri stores only text, in this browser. No API key is needed. If live voice is unavailable, use the demo presets.
+          <strong>Voice:</strong> with a server-side Groq key, audio is transcribed by Groq Whisper and cleaned by a Groq model; without one, Chrome or Edge on localhost/HTTPS uses the browser speech service. Hazri stores only text, in this browser. If live voice is unavailable, use the demo presets.
         </div>
         <button class="dark-button" id="closeHelpCta">Back to the log <span>→</span></button>
         <button class="reset-button" id="resetDemoButton">Reset demo data <span>↺</span></button>
@@ -414,6 +415,7 @@
   </div>
   <noscript><div class="noscript-note">Hazri needs JavaScript for the voice readback and daily log. Please enable it.</div></noscript>
   <script src="parser.js"></script>
+  <script src="cleanup.js"></script>
   <script src="app.js"></script>
   <script src="enhance.js"></script>
 </body>

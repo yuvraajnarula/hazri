@@ -4,7 +4,7 @@
   "private": true,
   "description": "Voice-first attendance and safety log for construction sites.",
   "scripts": {
-    "start": "python -m http.server 3000",
+    "start": "node server.js",
     "test": "node --test tests/*.test.js"
   }
 }

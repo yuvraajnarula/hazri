@@ -1,6 +1,6 @@
 /* Hazri service worker — app-shell cache so the ledger opens without a signal. */
-const VERSION = 'hazri-v3';
-const SHELL = ['./', 'index.html', 'styles.css', 'premium.css', 'boot.js', 'parser.js', 'app.js', 'enhance.js', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png'];
+const VERSION = 'hazri-v4';
+const SHELL = ['./', 'index.html', 'styles.css', 'premium.css', 'boot.js', 'parser.js', 'cleanup.js', 'app.js', 'enhance.js', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +14,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   // Network-first so a fresh deploy always wins; fall back to cache when offline.
   event.respondWith(
     fetch(req)

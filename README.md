@@ -2,7 +2,7 @@
 
 Hazri turns one natural Hindi, Hinglish, or regional site update into a reviewable attendance and safety log for construction sites.
 
-The promise is simple: **speak once, check the readback, save the day.** No forms, no API keys, and no lost WhatsApp messages.
+The promise is simple: **speak once, check the readback, save the day.** No forms, no lost WhatsApp messages, and it runs without any keys (Groq voice is optional).
 
 ![Hazri desktop](submission/assets/hazri-main-desktop.png)
 
@@ -43,25 +43,18 @@ Hazri keeps the interaction voice-first and puts the review step in front of the
 docker compose up --build
 ```
 
-Open <http://localhost:3000>. No `.env`, no keys. Prefer Hindi? `make shuru` (start), `make jaanch` (test), `make band` (stop), `make safai` (clean).
+Open <http://localhost:3000>. No `.env`, no keys needed. To turn on Groq voice, copy `.env.example` to `.env` and set `GROQ_API_KEY`, then `docker compose up --build` again. Prefer Hindi? `make shuru` (start), `make jaanch` (test), `make band` (stop), `make safai` (clean).
 
-What the container does:
-
-- **Small and unprivileged** — `nginx-unprivileged` on Alpine, runs as a non-root user, all Linux capabilities dropped, `no-new-privileges`.
-- **Built for patchy 4G** — gzip on, short cache for assets, always-revalidated `index.html` and `sw.js`.
-- **Hardened by default** — CSP, `nosniff`, referrer policy, and a Permissions-Policy that allows the microphone for this origin only.
-- **Self-checking** — `/healthz` endpoint plus a Docker healthcheck; a friendly `हाज़री` banner in the logs.
-- **Tests in a throwaway container** — `docker compose --profile test run --rm test`.
-- **Port override** — `HAZRI_PORT=8080 docker compose up` (see `.env.example`).
+The image is `node:22-alpine` running a zero-dependency `server.js` as a non-root user, with all capabilities dropped, a `/healthz` endpoint and a Docker healthcheck. The server sends a strict CSP and a microphone-for-this-origin-only Permissions-Policy, gzips assets, and keeps the Groq key server-side. Run the tests with `docker compose --profile test run --rm test`; change the host port with `HAZRI_PORT`.
 
 ### Local, without Docker
 
 ```bash
-python -m http.server 3000
-# or: npm start  (also needs Python 3)
+node server.js          # http://localhost:3000 (add GROQ_API_KEY=... for Groq voice)
+npm test
 ```
 
-Then open <http://localhost:3000>. The app is a static site with zero runtime dependencies. Open it on `localhost` (or HTTPS) to get the offline/installable PWA behaviour.
+Any static server also works (for example `python -m http.server 3000`), but the Groq features need `server.js`.
 
 ### Tests
 
@@ -106,11 +99,21 @@ CSV / JSON / handoff summary
 
 ## Live voice boundary
 
-Live recognition uses `SpeechRecognition` / `webkitSpeechRecognition` and requires Chrome or Edge on `localhost` or HTTPS. Audio is handled by the browser's speech service; Hazri itself stores only text, in this browser. No API key is needed.
+Live recognition uses `SpeechRecognition` / `webkitSpeechRecognition` and requires Chrome or Edge on `localhost` or HTTPS. In this mode audio is handled by the browser's speech service; Hazri itself stores only text, in this browser. No API key is needed.
 
 If live voice is blocked or unsupported, the presets, parser, readback, corrections, log, and exports still work. That is deliberate: the prototype should be demonstrable on any machine.
 
 For production, the integration boundary is the `startListening` / `stopListening` pair in `app.js`. A server-side speech-to-text service and domain-specific extraction model can replace the browser path without changing the review UI.
+
+## Voice pipeline (Groq)
+
+With `GROQ_API_KEY` set on the server, holding the mic (or **SPACE**) records audio and runs: **Groq Whisper** (`whisper-large-v3-turbo`, with a construction vocabulary prompt and the site's worker names) → **Groq LLM** cleanup (`llama-3.3-70b-versatile`: fillers, stutters, spoken self-corrections, Devanagari → Roman Hinglish) → the same deterministic parser and **review-before-save** readback. The drawer shows a HEARD → CLEAN diff so the supervisor sees exactly what changed.
+
+- **Voice commands in the readback:** hold SPACE and say "sahi hai" / "save kar do" to save, "galat" to discard, or speak a correction ("Shekhar present", "12 mason").
+- **On-device cleanup always runs** (`cleanup.js`, tested): filler and stutter removal and spoken self-correction ("15 mason, nahi nahi, 12 mason"). It is the fallback when Groq is unreachable or no key is set.
+- **No key, no problem:** the app starts and works with browser speech (Chrome/Edge) and the presets. The UI says which voice mode is active.
+- **Privacy:** in Groq mode the recorded audio and transcript are sent to Groq through this server; the key never reaches the browser. Presets and browser-speech mode send nothing to Groq.
+- **Guard rails:** per-IP rate limit, 10 MB audio cap, silence-hallucination filter, and a sanity check that rejects LLM output that drifts from the transcript.
 
 ## Made for Indian sites
 
@@ -135,13 +138,14 @@ styles.css                 Site Ledger base visual system
 premium.css                Bharat re-skin: tokens, hero, capture panel, new sections
 enhance.js                 IST clock, ticker, reveal, ₹ estimate, PWA registration
 sw.js / manifest.webmanifest   offline app shell + install metadata
-docker/                    nginx config + startup banner
+server.js                  zero-dependency server: static app + Groq proxy (/api/status, /api/transcribe, /api/refine)
+cleanup.js                 on-device filler/self-correction cleanup + voice intents
 Makefile                   shuru / jaanch / band / safai
 app.js                     capture, readback, corrections, persistence, exports
 parser.js                  shared Hinglish/Hindi parser
 tests/parser.test.js       parser regression suite
 submission/                pitch deck, demo script, screenshots, checklist
-Dockerfile                 nginx-unprivileged static image (container port 8080)
+Dockerfile                 node:22-alpine image running server.js (container port 8080)
 docker-compose.yml         one-command runtime on host port 3000, plus a `test` profile
 ```
 

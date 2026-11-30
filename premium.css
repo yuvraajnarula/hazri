@@ -412,3 +412,21 @@ h1 em {
   .js .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---- Cleanup diff (HEARD → CLEAN) -------------------------------------- */
+.cleanup-diff {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.7);
+}
+.cleanup-diff[hidden] { display: none; }
+.cleanup-diff .eyebrow { color: var(--orange-deep); }
+.cleanup-row { display: grid; grid-template-columns: 54px 1fr; gap: 10px; margin-top: 10px; align-items: baseline; }
+.cleanup-row b { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--ink-faint); font-weight: 500; }
+.cleanup-row p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.cleanup-row del { color: #a5472b; background: rgba(242, 107, 29, 0.12); text-decoration-thickness: 1px; border-radius: 3px; padding: 0 2px; }
+.cleanup-row ins { color: var(--green); background: var(--green-pale); text-decoration: none; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+.cleanup-notes { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.cleanup-note { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 999px; background: var(--paper-deep); color: var(--ink-soft); }
