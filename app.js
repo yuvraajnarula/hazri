@@ -811,7 +811,17 @@
       openDraft(refined ? refined.clean : text, { source: 'GROQ WHISPER', raw: text, changes: refined ? refined.changes : [], refinedBy: refined ? 'groq' : 'local' });
     } catch (error) {
       state.processing = false;
-      groqIdle(groqErrorMessage(error));
+      const msg = groqErrorMessage(error);
+      // Fallback to browser speech if available
+      if (liveVoiceReady && !groq.stopRequested) {
+        showToast(msg + ' Falling back to browser voice…');
+        setTimeout(() => {
+          groqIdle();
+          startListening();
+        }, 500);
+      } else {
+        groqIdle(msg);
+      }
     }
   }
 
@@ -1720,6 +1730,11 @@
     // Hold SPACE anywhere (outside form controls) to talk. With the readback open it becomes a voice command.
     let spaceHeld = false;
     const inControl = (el) => el && el.closest && el.closest('input, textarea, select, button, a, [contenteditable="true"]');
+    function preventSpaceScroll(event) {
+      if (event.code === 'Space' && !inControl(event.target)) {
+        event.preventDefault();
+      }
+    }
     document.addEventListener('keydown', (event) => {
       if (event.code !== 'Space' || event.repeat || inControl(event.target)) return;
       if (document.querySelector('.info-modal.open, .help-modal.open')) return;
@@ -1730,7 +1745,8 @@
       spaceHeld = true;
       if (drawerOpen) startGroqListening('command');
       else startListening();
-    });
+    }, { passive: false });
+    document.addEventListener('keypress', preventSpaceScroll, { passive: false });
     document.addEventListener('keyup', (event) => {
       if (event.code !== 'Space' || !spaceHeld) return;
       spaceHeld = false;

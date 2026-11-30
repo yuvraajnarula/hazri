@@ -25,7 +25,7 @@ const cfg = () => ({
   key: process.env.GROQ_API_KEY || '',
   base: (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
   sttModel: process.env.GROQ_STT_MODEL || 'whisper-large-v3',
-  llmModel: process.env.GROQ_LLM_MODEL || 'llama-3.3-70b-versatile'
+  llmModel: process.env.GROQ_LLM_MODEL || 'llama-3.1-70b-versatile'
 });
 
 /* ------------------------------------------------------------ small helpers */
@@ -114,6 +114,15 @@ async function transcribe(req, res, url) {
   sendJson(res, 200, { text, language: data.language || lang || null, duration: data.duration || null, model: c.sttModel });
 }
 
+const JSON_MODE_MODELS = new Set([
+  'llama-3.1-70b-versatile',
+  'llama-3.1-8b-instant',
+  'llama-3.2-90b-text-preview',
+  'llama-3.2-11b-text-preview',
+  'mixtral-8x7b-32768',
+  'gemma2-9b-it'
+]);
+
 const REFINE_SYSTEM = [
   'You clean up speech-to-text transcripts from Indian construction-site supervisors (Hindi, Hinglish, English, regional mix).',
   'Reply with JSON only: {"clean": string, "changes": string[]}.',
@@ -138,21 +147,23 @@ async function refine(req, res) {
   if (!transcript) return sendJson(res, 400, { error: 'empty' });
   const names = (Array.isArray(payload.names) ? payload.names : []).map((n) => String(n).slice(0, 40)).slice(0, 40);
 
+  const supportsJsonMode = JSON_MODE_MODELS.has(c.llmModel);
+  const body = {
+    model: c.llmModel,
+    temperature: 0,
+    max_tokens: 600,
+    messages: [{ role: 'system', content: REFINE_SYSTEM }, { role: 'user', content: JSON.stringify({ transcript, known_names: names }) }]
+  };
+  if (supportsJsonMode) body.response_format = { type: 'json_object' };
+
   const data = await groqFetch(c.base + '/chat/completions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + c.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: c.llmModel,
-      temperature: 0,
-      max_tokens: 600,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: REFINE_SYSTEM }, { role: 'user', content: JSON.stringify({ transcript, known_names: names }) }]
-    })
+    body: JSON.stringify(body)
   });
   let parsed;
   try { parsed = JSON.parse(data.choices[0].message.content); } catch (e) { return sendJson(res, 502, { error: 'bad_model_output' }); }
   const clean = typeof parsed.clean === 'string' ? parsed.clean.trim() : '';
-  // Sanity guard: an empty or wildly longer answer means the model drifted. Let the client fall back to local cleanup.
   if (!clean || clean.length > transcript.length * 3 + 80) return sendJson(res, 502, { error: 'bad_model_output' });
   const changes = (Array.isArray(parsed.changes) ? parsed.changes : []).map((x) => String(x).slice(0, 120)).slice(0, 5);
   sendJson(res, 200, { clean, changes, model: c.llmModel });
@@ -224,6 +235,11 @@ if (require.main === module) {
     console.log('\n  hazri · हाज़री — बोलिए, हाज़री लग गई।');
     console.log('  Ledger tayyar hai  ->  http://localhost:' + shown);
     console.log('  Groq voice: ' + (cfg().key ? 'ON (key set)' : 'OFF (GROQ_API_KEY not set — browser voice + presets still work)') + '\n');
+    console.log('  To set a Groq key, get one at https://console.groq.com and run:');
+    console.log('    export GROQ_API_KEY=your_key_here');
+    console.log('groq models loaded :');
+    console.log('  STT model: ' + cfg().sttModel);
+    console.log('  LLM model: ' + cfg().llmModel + '\n');
   });
 }
 

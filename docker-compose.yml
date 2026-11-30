@@ -15,7 +15,7 @@ services:
       HAZRI_PUBLIC_PORT: "${HAZRI_PORT:-3000}"
       GROQ_API_KEY: "${GROQ_API_KEY:-}"
       GROQ_STT_MODEL: "${GROQ_STT_MODEL:-whisper-large-v3-turbo}"
-      GROQ_LLM_MODEL: "${GROQ_LLM_MODEL:-llama-3.3-70b-versatile}"
+      GROQ_LLM_MODEL: "${GROQ_LLM_MODEL:-openai/gpt-oss-120b}"
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
