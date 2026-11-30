@@ -24,7 +24,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 const cfg = () => ({
   key: process.env.GROQ_API_KEY || '',
   base: (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
-  sttModel: process.env.GROQ_STT_MODEL || 'whisper-large-v3-turbo',
+  sttModel: process.env.GROQ_STT_MODEL || 'whisper-large-v3',
   llmModel: process.env.GROQ_LLM_MODEL || 'llama-3.3-70b-versatile'
 });
 
