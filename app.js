@@ -19,6 +19,10 @@
   const sourceLabel = () => (useGroq() ? 'GROQ' : (liveVoiceReady ? 'LIVE' : 'DEMO'));
   const IDLE_SUBPROMPT = 'Hold the mic or SPACE · Hindi · Hinglish · regional mix';
 
+  // Browser speech (Web Speech API) that listens in parallel while Groq records.
+  // It gives a live preview while the key is held and a backup transcript if Groq fails or hears nothing.
+  const web = { rec: null, final: '', interim: '', conf: [], keepAlive: false, restarts: 0, ended: true, endWaiter: null };
+
   const PRESETS = {
     clean: {
       label: 'Clean sample',
@@ -316,11 +320,16 @@
     }
 
     if (useGroq()) {
-      setText('syncLabel', 'GROQ WHISPER READY');
+      setText('syncLabel', liveVoiceReady ? 'GROQ + BROWSER VOICE' : 'GROQ WHISPER READY');
       setText('captureBadge', 'GROQ VOICE');
       setText('transcriptSource', 'GROQ');
-      setText('modeNote', 'Groq Whisper is on. Hold the mic or SPACE, release to transcribe. Fillers and spoken corrections are cleaned up before you review.');
-      setText('captureFootnote', 'Audio is sent to Groq through this server for transcription. Presets send nothing.');
+      if (liveVoiceReady) {
+        setText('modeNote', 'Groq Whisper is on, with browser speech listening in parallel for a live preview and a backup transcript. Hold the mic or SPACE, release to transcribe.');
+        setText('captureFootnote', 'Audio is sent to Groq through this server. Chrome and Edge also stream it to their own speech service for the live preview. Presets send nothing.');
+      } else {
+        setText('modeNote', 'Groq Whisper is on. Hold the mic or SPACE, release to transcribe. Fillers and spoken corrections are cleaned up before you review.');
+        setText('captureFootnote', 'Audio is sent to Groq through this server for transcription. Presets send nothing.');
+      }
     }
   }
 
@@ -669,6 +678,114 @@
     }, 520);
   }
 
+  /* --------------------------------- browser speech running beside Groq */
+
+  function webHeard() {
+    return (web.final + ' ' + web.interim).trim();
+  }
+
+  function webConfidence() {
+    return web.conf.length ? web.conf.reduce((sum, value) => sum + value, 0) / web.conf.length : null;
+  }
+
+  function killWeb() {
+    const rec = web.rec;
+    web.rec = null;
+    web.keepAlive = false;
+    web.ended = true;
+    web.endWaiter = null;
+    if (rec) {
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try { rec.abort(); } catch (error) { /* noop */ }
+    }
+  }
+
+  // Best-effort: if the browser refuses a second microphone consumer, Groq still works on its own.
+  function startWebParallel() {
+    killWeb();
+    web.final = '';
+    web.interim = '';
+    web.conf = [];
+    web.restarts = 0;
+    if (!liveVoiceReady) return;
+    let rec;
+    try { rec = new SpeechRecognitionCtor(); } catch (error) { return; }
+    rec.lang = state.language;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event) => {
+      if (web.rec !== rec) return;
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const piece = result[0] ? result[0].transcript : '';
+        if (result.isFinal) {
+          web.final = (web.final + ' ' + piece).trim();
+          if (result[0] && typeof result[0].confidence === 'number' && result[0].confidence > 0) web.conf.push(result[0].confidence);
+        } else {
+          interim += ' ' + piece;
+        }
+      }
+      web.interim = interim.trim();
+      if (groq.active && state.listening) {
+        const live = webHeard();
+        if (live) setText('transcriptText', live);
+      }
+    };
+
+    rec.onerror = (event) => {
+      // Fatal errors: stop retrying. "no-speech" and "aborted" are normal while the key is held.
+      if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported', 'network'].includes(event.error)) {
+        web.keepAlive = false;
+      }
+    };
+
+    rec.onend = () => {
+      if (web.rec !== rec) return;
+      // Chrome ends continuous recognition after a pause; restart it while the key is still held.
+      if (web.keepAlive && web.restarts < 8) {
+        web.restarts += 1;
+        web.interim = '';
+        try { rec.start(); return; } catch (error) { /* fall through */ }
+      }
+      web.keepAlive = false;
+      web.ended = true;
+      const waiter = web.endWaiter;
+      web.endWaiter = null;
+      if (waiter) waiter();
+    };
+
+    web.rec = rec;
+    web.keepAlive = true;
+    web.ended = false;
+    try {
+      rec.start();
+    } catch (error) {
+      web.rec = null;
+      web.keepAlive = false;
+      web.ended = true;
+    }
+  }
+
+  function stopWebParallel() {
+    web.keepAlive = false;
+    if (web.rec) {
+      try { web.rec.stop(); } catch (error) { /* noop */ }
+    }
+  }
+
+  function waitWebEnd(ms) {
+    return new Promise((resolve) => {
+      if (!web.rec || web.ended) { resolve(); return; }
+      const timer = setTimeout(() => { web.endWaiter = null; resolve(); }, ms);
+      web.endWaiter = () => { clearTimeout(timer); resolve(); };
+    });
+  }
+
   /* ------------------------------------------------------- Groq voice path */
 
   function pickMime() {
@@ -696,6 +813,7 @@
 
   function groqIdle(message) {
     clearTimeout(groq.timer);
+    killWeb();
     releaseStream();
     groq.recorder = null;
     groq.chunks = [];
@@ -718,9 +836,14 @@
     groq.chunks = [];
     state.listening = true;
     updateListeningUI(true);
-    setText('transcriptLabel', mode === 'command' ? 'LISTENING / VOICE COMMAND' : 'RECORDING / GROQ WHISPER');
+    const parallel = liveVoiceReady;
+    setText('transcriptLabel', mode === 'command'
+      ? 'LISTENING / VOICE COMMAND'
+      : (parallel ? 'RECORDING / GROQ + LIVE PREVIEW' : 'RECORDING / GROQ WHISPER'));
     setText('transcriptSource', 'GROQ');
-    setText('transcriptText', mode === 'command' ? 'Say “sahi hai” to save, “galat” to discard, or a correction…' : 'Recording… release to transcribe');
+    setText('transcriptText', mode === 'command'
+      ? 'Say “sahi hai” to save, “galat” to discard, or a correction…'
+      : (parallel ? 'Recording… live preview appears as you speak' : 'Recording… release to transcribe'));
     try {
       groq.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (error) {
@@ -739,6 +862,8 @@
     groq.recorder.onstop = onGroqRecorded;
     groq.startedAt = Date.now();
     groq.recorder.start();
+    // Browser speech listens at the same time as the Groq recorder (live preview + backup).
+    startWebParallel();
     clearTimeout(groq.timer);
     groq.timer = setTimeout(() => { if (state.listening) stopListening(); }, 45000);
   }
@@ -748,6 +873,7 @@
     groq.stopRequested = true;
     state.listening = false;
     updateListeningUI(false);
+    stopWebParallel();
     if (groq.recorder && groq.recorder.state === 'recording') {
       setText('captureTitle', 'Transcribing with Groq…');
       setText('voicePrompt', 'Whisper is writing it down');
@@ -760,14 +886,14 @@
 
   function groqErrorMessage(error) {
     const map = {
-      key_not_set: 'Groq key not set on the server. Use a preset or browser voice.',
+      key_not_set: 'Groq key not set on the server.',
       groq_auth: 'The Groq key was rejected. Check GROQ_API_KEY.',
       groq_rate_limited: 'Groq rate limit hit. Wait a moment and try again.',
       slow_down: 'Too many requests. Wait a few seconds.',
       too_short: 'Too short — hold the mic while you speak.',
-      groq_unreachable: 'Could not reach Groq. Check the network or use a preset.'
+      groq_unreachable: 'Could not reach Groq.'
     };
-    return map[error && error.message] || 'Groq voice failed. Try again or use a preset.';
+    return map[error && error.message] || 'Groq voice failed.';
   }
 
   async function groqApi(path, init) {
@@ -786,43 +912,65 @@
     releaseStream();
     groq.recorder = null;
     groq.chunks = [];
+
+    // Let the browser recogniser deliver its last final result, then keep what it heard.
+    await waitWebEnd(700);
+    const webText = webHeard();
+    const webConf = webConfidence();
+    killWeb();
+
     if (elapsed < 600 || blob.size < 1500) { groqIdle('Too short — hold the mic while you speak.'); return; }
     state.processing = true;
+
+    let text = '';
+    let source = 'GROQ WHISPER';
+    let groqError = null;
     try {
       const heard = await groqApi('/api/transcribe?lang=' + encodeURIComponent(groqLang()) + '&prompt=' + encodeURIComponent(vocabPrompt()), {
         method: 'POST', headers: { 'Content-Type': type.split(';')[0] }, body: blob
       });
-      const text = String(heard.text || '').trim();
-      if (!text) { state.processing = false; groqIdle('No speech detected. Try again or use a preset.'); return; }
-      setText('transcriptText', text);
-      if (mode === 'command') {
-        state.processing = false;
-        groqIdle();
-        handleVoiceCommand(text);
-        return;
-      }
-      setText('voicePrompt', 'Cleaning up what you said');
-      let refined = null;
-      try {
-        refined = await groqApi('/api/refine', { method: 'POST', body: JSON.stringify({ transcript: text, names: knownNames() }) });
-      } catch (error) { refined = null; } // local cleanup still runs inside openDraft
+      text = String(heard.text || '').trim();
+    } catch (error) {
+      groqError = error;
+    }
+
+    // Groq failed or heard nothing: use what the browser recogniser caught in parallel.
+    if (!text && webText) {
+      text = webText;
+      source = 'BROWSER VOICE';
+      if (groqError) showToast(groqErrorMessage(groqError) + ' Using browser voice instead.');
+    }
+    if (!text) {
+      state.processing = false;
+      groqIdle(groqError ? groqErrorMessage(groqError) + ' Try again or use a preset.' : 'No speech detected. Try again or use a preset.');
+      return;
+    }
+
+    setText('transcriptText', text);
+    if (mode === 'command') {
       state.processing = false;
       groqIdle();
-      openDraft(refined ? refined.clean : text, { source: 'GROQ WHISPER', raw: text, changes: refined ? refined.changes : [], refinedBy: refined ? 'groq' : 'local' });
-    } catch (error) {
-      state.processing = false;
-      const msg = groqErrorMessage(error);
-      // Fallback to browser speech if available
-      if (liveVoiceReady && !groq.stopRequested) {
-        showToast(msg + ' Falling back to browser voice…');
-        setTimeout(() => {
-          groqIdle();
-          startListening();
-        }, 500);
-      } else {
-        groqIdle(msg);
-      }
+      handleVoiceCommand(text);
+      return;
     }
+
+    setText('voicePrompt', 'Cleaning up what you said');
+    let refined = null;
+    if (!groqError) {
+      const alt = source === 'GROQ WHISPER' && webText && webText.trim() !== text ? webText : '';
+      try {
+        refined = await groqApi('/api/refine', { method: 'POST', body: JSON.stringify({ transcript: text, names: knownNames(), alt }) });
+      } catch (error) { refined = null; } // local cleanup still runs inside openDraft
+    }
+    state.processing = false;
+    groqIdle();
+    openDraft(refined ? refined.clean : text, {
+      source,
+      raw: text,
+      changes: refined ? refined.changes : [],
+      refinedBy: refined ? 'groq' : 'local',
+      asrConfidence: source === 'BROWSER VOICE' ? webConf : undefined
+    });
   }
 
   function handleVoiceCommand(text) {
@@ -1604,20 +1752,28 @@
   /* --------------------------------------------------------------- events */
 
   function bindEvents() {
-    $('micButton').addEventListener('pointerdown', (event) => {
+    const mic = $('micButton');
+    // Hold-to-talk on touch: stop the long-press menu and text selection from interrupting the hold.
+    mic.addEventListener('contextmenu', (event) => event.preventDefault());
+    mic.style.touchAction = 'none';
+    mic.style.webkitUserSelect = 'none';
+    mic.style.userSelect = 'none';
+
+    mic.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       startListening();
     });
     window.addEventListener('pointerup', () => { if (state.listening) stopListening(); });
     window.addEventListener('pointercancel', () => { if (state.listening) stopListening(); });
     window.addEventListener('blur', () => { if (state.listening) stopListening(); });
-    $('micButton').addEventListener('keydown', (event) => {
-      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+    mic.addEventListener('keydown', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        // Always cancel the default, including auto-repeat while the key is held.
         event.preventDefault();
-        startListening();
+        if (!event.repeat) startListening();
       }
     });
-    $('micButton').addEventListener('keyup', (event) => {
+    mic.addEventListener('keyup', (event) => {
       if (event.key === ' ' || event.key === 'Enter') {
         event.preventDefault();
         stopListening();
@@ -1728,30 +1884,29 @@
     });
 
     // Hold SPACE anywhere (outside form controls) to talk. With the readback open it becomes a voice command.
+    // A held key fires repeated keydown events; every one of them must be cancelled, otherwise the
+    // browser's default "Space = page down" runs and the page jumps to the bottom.
     let spaceHeld = false;
     const inControl = (el) => el && el.closest && el.closest('input, textarea, select, button, a, [contenteditable="true"]');
-    function preventSpaceScroll(event) {
-      if (event.code === 'Space' && !inControl(event.target)) {
-        event.preventDefault();
-      }
-    }
+    const modalOpen = () => Boolean(document.querySelector('.info-modal.open, .help-modal.open'));
     document.addEventListener('keydown', (event) => {
-      if (event.code !== 'Space' || event.repeat || inControl(event.target)) return;
-      if (document.querySelector('.info-modal.open, .help-modal.open')) return;
-      if (state.listening || state.processing || groq.active) return;
+      if (event.code !== 'Space' || inControl(event.target) || modalOpen()) return;
       const drawerOpen = $('confirmationDrawer').classList.contains('open');
-      if (drawerOpen && !useGroq()) return;
+      if (drawerOpen && !useGroq()) return; // let the open drawer scroll normally
       event.preventDefault();
+      if (event.repeat || spaceHeld || state.listening || state.processing || groq.active) return;
       spaceHeld = true;
       if (drawerOpen) startGroqListening('command');
       else startListening();
     }, { passive: false });
-    document.addEventListener('keypress', preventSpaceScroll, { passive: false });
     document.addEventListener('keyup', (event) => {
-      if (event.code !== 'Space' || !spaceHeld) return;
+      if (event.code !== 'Space') return;
+      if (!inControl(event.target) && !modalOpen()) event.preventDefault();
+      if (!spaceHeld) return;
       spaceHeld = false;
       if (state.listening) stopListening();
-    });
+    }, { passive: false });
+    window.addEventListener('blur', () => { spaceHeld = false; });
 
     $('helpButton').addEventListener('click', () => openModal('helpModal'));
     $('closeHelpCta').addEventListener('click', () => closeModal('helpModal'));
@@ -1816,6 +1971,7 @@
       clearTimeout(recognitionFallbackTimer);
       clearTimeout(toastTimer);
       clearTimeout(speakTimer);
+      killWeb();
       if (synthSupported) window.speechSynthesis.cancel();
     });
   }
