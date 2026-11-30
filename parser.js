@@ -56,7 +56,8 @@
     {
       key: 'helper', label: 'Helpers', singular: 'Helper', pendingLabel: 'Helper crew',
       aliases: ['helpers', 'helper', 'labourers', 'labourer', 'labour', 'labor', 'mazdoor',
-        'majdoor', 'mazdur', 'मजदूर', 'हेल्पर', 'मजुर', 'मजूर', 'ମଜୁରିଆ', 'ಕೂಲಿ']
+        'majdoor', 'mazdur', 'मजदूर', 'हेल्पर', 'मजुर', 'मजूर', 'ମଜୁରିଆ', 'ಕೂಲಿ',
+        'kamgar', 'kamgaar', 'coolie', 'coolies', 'mazoor']
     },
     {
       key: 'bar-bender', label: 'Bar-benders', singular: 'Bar-bender', pendingLabel: 'Bar-bender crew',
