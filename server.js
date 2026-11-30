@@ -79,7 +79,7 @@ async function groqFetch(url, init) {
   }
   if (!response.ok) {
     const map = { 401: 'groq_auth', 403: 'groq_auth', 429: 'groq_rate_limited' };
-    console.warn('[hazri] groq responded', response.status);
+    console.warn('[hazri] groq responded', response.status, url);
     throw Object.assign(new Error(map[response.status] || 'groq_error'), { status: response.status === 429 ? 429 : 502 });
   }
   return response.json();
